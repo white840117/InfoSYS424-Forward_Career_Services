@@ -19,9 +19,6 @@
   --private-border: #BDD5D1;
   --alt-row: #F0F7F3;
   --focus: #176CCB;
-  --banner-bg: #FFF8EC;
-  --banner-border: #E9C88F;
-  --banner-text: #5A4325;
   --radius: 6px;
 }
 
@@ -87,13 +84,6 @@ a { color: var(--nav-active-text); }
   display: none; min-height: 44px; min-width: 44px; border-radius: var(--radius);
   border: 1px solid #5A6E91; background: transparent; color: #fff; font-size: 20px; cursor: pointer;
 }
-
-/* ---------- Banner ---------- */
-.banner {
-  background: var(--banner-bg); border-bottom: 1px solid var(--banner-border);
-  color: var(--banner-text); padding: 10px 24px; font-size: 13px;
-}
-.banner strong { color: #6B3A00; }
 
 /* ---------- Layout ---------- */
 .body { display: flex; align-items: stretch; min-height: calc(100vh - 120px); }
@@ -235,7 +225,6 @@ select.picklist, .form select, .form input, .form textarea {
 }
 @media (max-width: 860px) {
   .topbar { padding: 10px 16px; }
-  .banner { padding: 10px 16px; }
   .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
   .product { font-size: 19px; }
   .topbar-right { width: 100%; }

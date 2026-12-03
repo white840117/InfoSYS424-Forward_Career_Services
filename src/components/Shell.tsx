@@ -5,18 +5,6 @@ import { ROLES, useStore } from '../store';
 import type { RoleId } from '../types';
 import { CategoryBadge, FeatureId } from './ui';
 
-export function Banner() {
-  return (
-    <div className="banner" role="note">
-      <strong>Reference mock-up, not the real product.</strong>{' '}
-      Client Update 2 confirms only that the university licenses a CRM for contacts, cases, workflows and
-      role-based access, which needs configuration and integration. The product is not named. Every feature
-      below is labeled with how it would be delivered, as a team assumption. Sample data comes from the case
-      packet and Sprint 1.
-    </div>
-  );
-}
-
 /** Presentation switch: feature IDs are hidden by default and kept in memory only. */
 export function IdSwitch() {
   const { showIds, setShowIds } = useStore();
@@ -154,7 +142,6 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <Banner />
       <div className="body">
         <nav id="sidebar" className={`sidebar ${navOpen ? 'open' : ''}`} aria-label="CRM modules">
           <ul>

@@ -102,3 +102,9 @@ Count changes from the two sample employers (team-approved):
 | Data-quality flags | 4 | 7 (+2 rule "Differs" flags for the sample employers, +1 "1 possible duplicate waiting for a decision"; the duplicate flag goes away once MR-0003 is decided) |
 
 Unchanged: employer activities in the last 12 months (3), open employer tasks (1), advising cases (1), advising notes (1, 1 open follow-up), features by delivery type, and BrightPath.
+
+### After M4: banner removed
+
+| Change | Category | Trace | Where |
+|---|---|---|---|
+| Removed the "Reference mock-up, not the real product" banner from the top of every page, at the team's request, so the prototype looks like a real site. The course (Milestones 3 and 4) asks only that assumptions are clearly labeled; every feature still carries its category badge, and Settings → About this mock-up still explains how to read the badges. README rule 3 and its checklist line are updated | (layout only) | Team decision | Every page |

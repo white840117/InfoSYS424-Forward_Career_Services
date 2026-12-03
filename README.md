@@ -23,7 +23,7 @@ Milestone 3 requires that assumptions are clearly labeled and that nothing uncon
 
 1. **Only these are confirmed** (Client Update 2): the university licenses an enterprise CRM that manages **contacts, cases, workflows, and role-based access**, and it **requires configuration and integration with university systems**. Nothing else about the CRM is known.
 2. **Never name or brand a real CRM product** (no "Dynamics 365", "Salesforce", etc.). Call it **"University CRM"**.
-3. Show a banner at the top of every page:
+3. ~~Show a banner at the top of every page.~~ Removed after M4 at the team's request so the prototype looks like a real site; the course requires only that assumptions are clearly labeled, which rule 4 covers. Original banner text, for reference:
    > Reference mock-up, not the real product. Client Update 2 confirms only that the university licenses a CRM for contacts, cases, workflows and role-based access, which needs configuration and integration. The product is not named. Every feature below is labeled with how it would be delivered, as a team assumption. Sample data comes from the case packet and Sprint 1.
 4. **Every feature carries exactly one category badge:**
    - `Configuration`: typical built-in CRM setting
@@ -159,7 +159,6 @@ src/
 ## 8. Acceptance checklist
 
 - [ ] `npm run build` passes; the GitHub Pages link opens in an incognito window.
-- [ ] The banner from Section 2 appears on every page.
 - [ ] Every feature shows exactly one category badge.
 - [ ] Switching roles changes what is visible exactly as in Section 4.
 - [ ] A Career Advisor who is not assigned or backup sees a locked placeholder for Jordan Lee's notes.
