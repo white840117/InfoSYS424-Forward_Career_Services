@@ -3,7 +3,7 @@ import { Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { importAccess, landingFor, MODULES, navFor, type ModuleId } from '../access';
 import { ROLES, useStore } from '../store';
 import type { RoleId } from '../types';
-import { CategoryBadge } from './ui';
+import { CategoryBadge, FeatureId } from './ui';
 
 export function Banner() {
   return (
@@ -17,13 +17,25 @@ export function Banner() {
   );
 }
 
+/** Presentation switch: feature IDs are hidden by default and kept in memory only. */
+export function IdSwitch() {
+  const { showIds, setShowIds } = useStore();
+  return (
+    <label className="id-switch">
+      <input type="checkbox" role="switch" aria-label="Show feature IDs" checked={showIds}
+        onChange={(e) => setShowIds(e.target.checked)} />
+      <span>Show feature IDs</span>
+    </label>
+  );
+}
+
 export function RoleSwitcher() {
   const { role, setRole } = useStore();
   const navigate = useNavigate();
   return (
     <div className="role-switcher">
       <label htmlFor="role-select">
-        Simulated university sign-in <span className="feature-id on-dark">R8</span>
+        Simulated university sign-in <FeatureId id="R8" onDark />
       </label>
       <div className="role-row">
         <select id="role-select" value={role.id} onChange={(e) => { setRole(e.target.value as RoleId); navigate('/'); }}>
@@ -40,7 +52,7 @@ export function RoleSwitcher() {
 
 /** ⓘ button explaining how to reach Settings. Opens on click or keyboard focus; closes on Esc or outside click. */
 function SettingsInfo() {
-  const { setRole } = useStore();
+  const { setRole, showIds } = useStore();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
@@ -93,8 +105,10 @@ function SettingsInfo() {
       {open && (
         <div id="settings-info" className="info-pop" role="dialog" aria-label="How to see Settings" style={{ top: pos.top, left: pos.left }}>
           <p>
-            Settings (About this mock-up, Roles and access, Import preview R7 and R13, Business rules R10, Integrations R11, Note access log R14, Requirements trace)
-            is visible to the University IT and Administrator demo roles. Switch to Administrator to see it.
+            {showIds
+              ? 'Settings (About this mock-up, Roles and access, Import preview R7 and R13, Business rules R10, Integrations R11, Note access log R14, Requirements trace)'
+              : 'Settings (About this mock-up, Roles and access, Import preview, Business rules, Integrations, Note access log, Requirements trace)'}
+            {' '}is visible to the University IT and Administrator demo roles. Switch to Administrator to see it.
           </p>
           <button
             type="button"
@@ -134,6 +148,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <div className="topbar-right">
           <RoleSwitcher />
+          <IdSwitch />
           <div className="signed-in">
             Signed in as <strong>{role.user}</strong> · {role.label}
           </div>

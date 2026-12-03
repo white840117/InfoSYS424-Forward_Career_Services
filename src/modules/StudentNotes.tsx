@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { canOpenAdvisingCase } from '../access';
-import { Feature, LockedPlaceholder, PageHead, Pill } from '../components/ui';
+import { Feature, IdRef, LockedPlaceholder, PageHead, Pill } from '../components/ui';
 import { formatDate, useStore } from '../store';
 import type { AdvisingCase } from '../types';
 import { reminderRecipients, TaskView } from './Workflows';
@@ -78,7 +78,7 @@ function AddNoteForm({ c, onDone }: { c: AdvisingCase; onDone: () => void }) {
         <button className="btn" type="submit" disabled={!ok}>Save note</button>
         <button className="btn secondary" type="button" onClick={onDone}>Cancel</button>
       </div>
-      <span className="muted small">Saved only for this browser session. A follow-up with text is also added to the case follow-ups (R9).</span>
+      <span className="muted small">Saved only for this browser session. A follow-up with text is also added to the case follow-ups<IdRef ids="R9" />.</span>
     </form>
   );
 }
@@ -131,7 +131,7 @@ export function AdvisingCaseView() {
                 <h3>Advising follow-ups</h3>
                 {c.followUps.map((f) => <TaskView key={f.id} task={f} onToggle={() => toggleFollowUp(c.id, f.id)}
                   recipients={reminderRecipients(c)} label={isBackup ? 'Backup advisor' : undefined} />)}
-                <p className="muted small">Follow-up workflow: R9 (Tasks and follow-ups).</p>
+                <p className="muted small">Follow-up workflow: <Link to="/workflows">Tasks and follow-ups</Link><IdRef ids="R9" />.</p>
               </div>
             </Feature>
 

@@ -1,5 +1,26 @@
 import type { ReactNode } from 'react';
+import { useStore } from '../store';
 import type { Category } from '../types';
+
+/** Feature ID tag (R1 to R14, A1). Shown only while "Show feature IDs" is on. */
+export function FeatureId({ id, onDark }: { id: string; onDark?: boolean }) {
+  const { showIds } = useStore();
+  if (!showIds) return null;
+  return <span className={`feature-id${onDark ? ' on-dark' : ''}`}>{id}</span>;
+}
+
+/** Inline ID reference in body text, e.g. " (R3)". Renders nothing while IDs are hidden. */
+export function IdRef({ ids }: { ids: string }) {
+  const { showIds } = useStore();
+  return showIds ? <> ({ids})</> : null;
+}
+
+/** Removes ID references such as " (R12)" or "(R14, " from a text label while IDs are hidden. */
+export function stripIds(text: string) {
+  return text
+    .replace(/\s*\((?:R\d{1,2}|A1)(?:,\s*(?:R\d{1,2}|A1))*\)/g, '')
+    .replace(/\((?:R\d{1,2}|A1)(?:,\s*(?:R\d{1,2}|A1))*,\s*/g, '(');
+}
 
 const BADGE_HELP: Record<Category, string> = {
   Configuration: 'Typical built-in CRM setting (team assumption)',
@@ -32,7 +53,7 @@ export function Feature({
         <div>
           <div className="feature-meta">
             <CategoryBadge category={category} />
-            <span className="feature-id">{id}</span>
+            <FeatureId id={id} />
           </div>
           <h2 id={`f-${id}-${title}`}>{title}</h2>
           {description && <p className="muted">{description}</p>}

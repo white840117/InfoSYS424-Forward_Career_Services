@@ -10,24 +10,22 @@ const CONFIRMED = [
   { name: 'Role-based access', use: 'What each staff role can see or change' },
 ];
 
-/** The one workflow this prototype demonstrates (Milestone 3): spreadsheet → governed employer record → Director view. */
-const DEMO: { role: RoleId; to: string; step: string; proves: string; ids: string }[] = [
-  { role: 'admin', to: '/settings/import', step: 'Import the employer spreadsheet',
-    proves: '5 messy rows become 3 canonical records; the Student Notes? column is dropped; the retirement plan shows how the spreadsheet stops being updated.', ids: 'R7, R13' },
-  { role: 'staff', to: '/duplicates', step: 'Flag a possible duplicate',
-    proves: 'Staff raise a merge review instead of fixing records in a spreadsheet.', ids: 'R4' },
-  { role: 'manager', to: '/duplicates', step: 'Approve or reject the merge',
-    proves: 'The Employer Relations Manager decides; the decision is kept in merge history.', ids: 'R4, R5' },
-  { role: 'staff', to: '/employers', step: 'Search "North Star"',
-    proves: 'One Northstar Bank record with its alias, one owner, and controlled status fields.', ids: 'R1' },
-  { role: 'director', to: '/dashboard', step: 'Review the Director dashboard',
-    proves: 'Counts without manual cleanup, the active employer rule check and approval, and data-quality flags.', ids: 'R10, R12' },
-  { role: 'admin', to: '/notes/CASE-0002', step: 'Guardrail: try to open an advising case',
-    proves: 'Advising notes stay locked to the assigned or backup advisor, and the blocked attempt is logged.', ids: 'R3, R14' },
+/** The demo path (M4): four steps and a guardrail, about 2 to 3 minutes. Spreadsheet → governed employer record → Director view. */
+const DEMO: { role: RoleId; to: string; step: string; proves: string; ids: string; guardrail?: boolean }[] = [
+  { role: 'admin', to: '/settings/import', step: 'Import preview',
+    proves: 'Spreadsheet rows become canonical records; the "Student Notes?" column is not carried over.', ids: 'R7, R13' },
+  { role: 'manager', to: '/duplicates', step: 'Duplicate review',
+    proves: 'Approve the pending case MR-0003, then point to the rejected case MR-0004 and its reason in merge history.', ids: 'R4, R5' },
+  { role: 'staff', to: '/employers', step: 'Employers: search "North Star", open Northstar Bank',
+    proves: 'One governed Northstar Bank record, found by its alias, with one owner and controlled status fields. (The activity timeline with entries is on Acme Analytics Inc.)', ids: 'R1, R2' },
+  { role: 'director', to: '/dashboard', step: 'Director dashboard',
+    proves: 'Aggregate, de-identified view, with data-quality flags including BrightPath.', ids: 'R6, R12' },
+  { role: 'advisorOther', to: '/notes/CASE-0002', step: 'Student Notes: Jordan Lee', guardrail: true,
+    proves: 'Locked placeholder: advising notes open only for the assigned or backup advisor.', ids: 'R3' },
 ];
 
 export default function Overview() {
-  const { role, setRole } = useStore();
+  const { role, setRole, showIds } = useStore();
   const navigate = useNavigate();
   const go = (r: RoleId, to: string) => { setRole(r); navigate(to); };
   return (
@@ -50,7 +48,7 @@ export default function Overview() {
             const r = ROLES.find((x) => x.id === d.role)!;
             return (
               <li key={i}>
-                <span className="who">Step {i + 1} · {r.label} · {d.ids}</span>
+                <span className="who">{d.guardrail ? 'Guardrail' : `Step ${i + 1}`} · {r.label}{showIds && ` · ${d.ids}`}</span>
                 <strong>{d.step}</strong>
                 <span className="muted small">{d.proves}</span>
                 <button className="btn secondary" type="button" onClick={() => go(d.role, d.to)}>
@@ -84,7 +82,8 @@ export default function Overview() {
           <span className="item-l"><CategoryBadge category="Integration" /> depends on a university system connection</span>
         </div>
         <p className="muted">
-          Each feature carries one badge and a feature ID (R1 to R14) that traces back to the team's requirements; see <Link to="/settings/trace">Requirements trace</Link>.
+          Each feature carries one badge and a feature ID (R1 to R14) that traces back to the team's requirements. The IDs
+          appear when <em>Show feature IDs</em> in the top bar is on, and always in <Link to="/settings/trace">Requirements trace</Link>.
           The badge is a team assumption about how the feature would be delivered, not a confirmed product fact.
         </p>
       </section>

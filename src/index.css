@@ -66,6 +66,12 @@ a { color: var(--nav-active-text); }
   background: #fff; color: var(--text); font: 500 14px Inter, sans-serif; max-width: 100%;
 }
 .info-wrap { position: relative; flex: none; }
+.id-switch {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; align-self: flex-end;
+  border: 1px solid #5A6E91; border-radius: var(--radius); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.id-switch:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.id-switch input { width: 18px; height: 18px; margin: 0; accent-color: #fff; cursor: pointer; }
 .info-btn {
   min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid #5A6E91;
   background: transparent; color: #fff; font-size: 20px; line-height: 1; cursor: pointer;

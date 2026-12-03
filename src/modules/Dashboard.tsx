@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { dashboardAccess } from '../access';
 import {
-  CANDIDATE_NOTE, CategoryBadge, Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
+  CANDIDATE_NOTE, CategoryBadge, Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
 } from '../components/ui';
 import features from '../data/features.json';
 import integrations from '../data/integrations.json';
@@ -38,8 +38,8 @@ function Readiness() {
           <h3>Needs university IT to confirm</h3>
           <ul className="plain bullets">
             {integrations.map((i) => <li key={i.name}>{i.name}: {i.status.toLowerCase()}</li>)}
-            <li>Record-level access for advising cases (R3)</li>
-            <li>Note access logging (R14)</li>
+            <li>Record-level access for advising cases<IdRef ids="R3" /></li>
+            <li>Note access logging<IdRef ids="R14" /></li>
           </ul>
         </div>
         <div className="stack" style={{ gap: 10 }}>

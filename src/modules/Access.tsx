@@ -1,9 +1,9 @@
-import { Feature, PageHead } from '../components/ui';
+import { Feature, PageHead, stripIds } from '../components/ui';
 import access from '../data/access.json';
 import { useStore } from '../store';
 
 export default function Access() {
-  const { role } = useStore();
+  const { role, showIds } = useStore();
   const col = role.matrixColumn;
   return (
     <>
@@ -22,7 +22,7 @@ export default function Access() {
             <tbody>
               {access.rows.map((r) => (
                 <tr key={r.record}>
-                  <td style={{ fontWeight: 600 }}>{r.record}</td>
+                  <td style={{ fontWeight: 600 }}>{showIds ? r.record : stripIds(r.record)}</td>
                   {access.columns.map((c) => {
                     const v = (r.cells as Record<string, string>)[c.id];
                     const cls = [c.id === col ? 'hl' : '', v === 'None' ? 'none' : ''].join(' ').trim();

@@ -1,5 +1,5 @@
 import { importAccess } from '../access';
-import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
 import { useStore } from '../store';
 import employersData from '../data/employers.json';
 import mergeData from '../data/mergeReviews.json';
@@ -14,7 +14,7 @@ type Row = (typeof sheet.rows)[number];
 const cell = (r: Row, c: string) => (r as unknown as Record<string, string>)[c];
 
 export default function Import() {
-  const { role } = useStore();
+  const { role, showIds } = useStore();
   const access = importAccess(role.id);
   const head = (
     <PageHead eyebrow="Settings" title="Import preview"
@@ -71,7 +71,7 @@ export default function Import() {
         </div>
         <div className="note-assume">
           The <strong>Student Notes?</strong> column is <strong>not carried into employer records</strong>. Student information
-          belongs only in restricted advising cases (R3), never on an employer account.
+          belongs only in restricted advising cases<IdRef ids="R3" />, never on an employer account.
         </div>
 
         <h3>2. Status split into two picklists</h3>
@@ -116,13 +116,13 @@ export default function Import() {
         <h3>1. Where each spreadsheet column lives after import</h3>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Spreadsheet column</th><th>In the University CRM</th><th>Feature</th></tr></thead>
+            <thead><tr><th>Spreadsheet column</th><th>In the University CRM</th>{showIds && <th>Feature</th>}</tr></thead>
             <tbody>
               {COLUMN_MAP.map((c) => (
                 <tr key={c.column}>
                   <td className={c.column === 'Student Notes?' ? 'struck' : undefined}>{c.column}</td>
                   <td>{c.becomes}</td>
-                  <td>{c.feature}</td>
+                  {showIds && <td>{c.feature}</td>}
                 </tr>
               ))}
             </tbody>
@@ -147,12 +147,12 @@ export default function Import() {
         <h3>3. What staff stop doing</h3>
         <ul className="plain bullets">
           <li>Updating the shared employer spreadsheet. New employers and changes go into the CRM only.</li>
-          <li>Keeping relationship owners or status in separate lists. Each employer has one owner and two controlled fields (R1).</li>
-          <li>Combining spreadsheets by hand for leadership. The Director reads the dashboard and report (R6, R12).</li>
+          <li>Keeping relationship owners or status in separate lists. Each employer has one owner and two controlled fields<IdRef ids="R1" />.</li>
+          <li>Combining spreadsheets by hand for leadership. The Director reads the dashboard and report<IdRef ids="R6, R12" />.</li>
         </ul>
         <div className="note-assume">
           Team assumption: retiring the spreadsheet still needs agreement from the Employer Relations Manager and the
-          Director, and no archive date has been set. Until step 3 happens, the spreadsheet remains a parallel record.
+          Director, and no archive date has been set. Until step 4 happens, the spreadsheet remains a parallel record.
         </div>
       </Feature>
     </>
@@ -171,6 +171,7 @@ const COLUMN_MAP = [
 const CUTOVER = [
   { who: 'University IT', step: 'Import the spreadsheet; duplicates go to merge review' },
   { who: 'Employer Relations Manager', step: 'Check the imported records and clear data-quality flags' },
+  { who: 'Employer Relations Manager', step: 'Before archiving, review the spreadsheet and remove student information (the "Student Notes?" column). The archive is read-only with limited access.' },
   { who: 'Employer Relations Manager', step: 'Set the spreadsheet to a read-only archive' },
   { who: 'Employer-relations staff', step: 'Add and update employers only in the CRM' },
 ];

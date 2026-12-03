@@ -61,6 +61,9 @@ interface Store {
   /** R14: who opened, or was blocked from, an advising case. No note content is stored. */
   noteLog: NoteAccessEntry[];
   logNoteAccess: (caseId: string, action: NoteAccessEntry['action']) => void;
+  /** Presentation switch: show feature IDs (R1 to R14, A1). Memory only, off on every page load. */
+  showIds: boolean;
+  setShowIds: (on: boolean) => void;
 }
 
 export interface NewNote {
@@ -83,6 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settingsRoles, setSettingsRoles] = useState<RoleId[]>(SETTINGS_FIXED);
   const [rule, setRule] = useState<RuleState>({ status: 'Pending Director approval' });
   const [noteLog, setNoteLog] = useState<NoteAccessEntry[]>([]);
+  const [showIds, setShowIds] = useState(false);
 
   const value = useMemo<Store>(() => {
     const role = ROLES.find((r) => r.id === roleId) ?? ROLES[0];
@@ -160,8 +164,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       approveRule: () => setRule({ status: 'Approved', approvedBy: role.user, approvedAt: nowLabel() }),
       noteLog,
       logNoteAccess: log,
+      showIds,
+      setShowIds,
     };
-  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog]);
+  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, showIds]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

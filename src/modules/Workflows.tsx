@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityAccess, canOpenAdvisingCase } from '../access';
-import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, FeatureId, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
 import { useStore } from '../store';
 import type { AdvisingCase, Task } from '../types';
 
@@ -140,7 +140,7 @@ export default function Workflows() {
         <h2>Workflow definitions</h2>
         <p className="muted">How the two workflows above and the merge review are set up. Each belongs to the feature shown.</p>
         <div className="stack" style={{ gap: 8 }}>
-          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><span className="feature-id">R9</span><strong>Follow-up reminder</strong></div>
+          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><FeatureId id="R9" /><strong>Follow-up reminder</strong></div>
           <ol className="steps">
             <li><span className="who">Step 1 · Staff or advisor</span>Save a task or follow-up with a due date</li>
             <li><span className="who">Step 2 · System</span>Remind the assignee before the due date. For an advising follow-up, remind both the assigned and the backup advisor</li>
@@ -148,12 +148,12 @@ export default function Workflows() {
           </ol>
         </div>
         <div className="stack" style={{ gap: 8 }}>
-          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><span className="feature-id">R4</span><strong>Employer merge review</strong></div>
+          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><FeatureId id="R4" /><strong>Employer merge review</strong></div>
           <ol className="steps">
             <li><span className="who">Step 1 · System or staff</span>Basic name/contact match, or staff flag a possible duplicate</li>
             <li><span className="who">Step 2 · System</span>Create a merge review case and route it to the Employer Relations Manager</li>
             <li><span className="who">Step 3 · Manager</span>Compare both records; approve or reject</li>
-            <li><span className="who">Step 4 · System</span>Record who flagged, who decided, when and the outcome (R5)</li>
+            <li><span className="who">Step 4 · System</span>Record who flagged, who decided, when and the outcome<IdRef ids="R5" /></li>
           </ol>
         </div>
       </section>
