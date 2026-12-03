@@ -71,7 +71,34 @@ Changes to existing features:
 Notes:
 
 - **Moved from README 5.2 at the team's request for M3:** alias search and the note access log.
-- **Still not built:** advisor employer summary, fuzzy matching, automatic alias on merge, and automatic reassignment to the backup advisor.
+- **Still not built:** advisor employer summary, fuzzy matching, automatic alias on merge, and automatic reassignment to the backup advisor. Since M4 the backup advisor also gets follow-up reminders, but the follow-up stays assigned to the assigned advisor.
 - **Candidate metrics** come from the Sprint 2 Review (AI-simulated) and still need the Director's confirmation.
 - **Rule check:** Northstar Bank and BrightPath show "Needs review" because their last activity came from the spreadsheet without a year.
 - **Session only:** rule approval and log entries last for the browser session.
+
+## M4 updates
+
+Built from `M4_UPDATE_SPEC.md`. README Section 2, rule 6 was relaxed for the merge review examples only: the new employers and cases are labeled "Sample (team-created)" and use `.example` email addresses.
+
+| Change | Category | Trace | Where |
+|---|---|---|---|
+| Two sample employers (team-created): **Northstar Bank N.A.** (Lisa Kim, owner Employer-relations staff member, Active, Event partner; likely duplicate of Northstar Bank) and **Acme Logistics LLC** (Daniel Ortiz, owner Priya Shah, Active, Recruiting; a different organization from Acme Analytics Inc.). No timeline activity. Hidden from Import preview, which shows only records that came from spreadsheet rows | Configuration (part of R1) | Req #2; Sprint 2 Review | Employers; Employer record; Director dashboard |
+| **MR-0003** (pending): Northstar Bank / Northstar Bank N.A., flagged by the system on a name and contact match. The Manager can approve or reject it (session only, like other merges) | Configuration (workflow, R4) | Req #2; Sprint 2 Review | Duplicate review |
+| **MR-0004** (rejected): Acme Analytics Inc. / Acme Logistics LLC, decided by Priya Shah. Merge history shows the reason: different organizations (different contact and email domain) | Configuration (change history, R5) | Req #2; Sprint 2 Review | Duplicate review → Merge history |
+| Advising follow-ups show who gets the reminder: the assigned and the backup advisor. The backup advisor sees Jordan Lee's follow-up labeled "Backup advisor". It stays assigned to Amanda Brooks (no automatic reassignment). Other roles still see a locked placeholder | Configuration (workflow, R9). Team assumption | Req #11; Sprint 2 Review | Tasks and follow-ups; Student Notes → Jordan Lee |
+| Manager team task list: the Employer Relations Manager sees every employer task across staff with owner, due date, status and reminder, and a filter by owner. Employer tasks only, no advising follow-ups. The sample has one task, so the filter lists one owner | Configuration (workflow, R9) | Req #11; Sprint 2 Review | Tasks and follow-ups (as Employer Relations Manager) |
+| Demo path shortened to 4 steps plus a guardrail: Import preview (Administrator), Duplicate review (Manager), Employers search "North Star" (Staff), Director dashboard (Director); guardrail: Jordan Lee's notes as the not-assigned advisor. Each step still switches role and opens the screen | (presentation) | M4 final presentation | Settings → About this mock-up |
+| Retirement plan step added before archiving: review the spreadsheet and remove student information (the "Student Notes?" column); the archive is read-only with limited access. The archive step is now step 4 | Configuration (R13) | M4 architecture diagram (security control) | Settings → Import preview |
+| **Show feature IDs** switch in the top bar, off on every page load (memory only). When off, feature IDs are hidden everywhere except Settings → Requirements trace. Category badges always show | (presentation only, not in the Requirements trace) | M4 final presentation | Top bar, every page |
+
+Count changes from the two sample employers (team-approved):
+
+| Where | Before | After |
+|---|---|---|
+| Director dashboard and Engagement report: Active employers | 2 of 3 | 4 of 5 |
+| Director dashboard: Employers at events | 1 of 3 | 1 of 5 |
+| Employers list count | 3 employers | 5 employers |
+| Active employer rule check rows | 3 (1 Matches, 2 Needs review) | 5 (1 Matches, 2 Needs review, 2 Differs: the sample employers are recorded Active with no activity, so the rule gives Dormant) |
+| Data-quality flags | 4 | 7 (+2 rule "Differs" flags for the sample employers, +1 "1 possible duplicate waiting for a decision"; the duplicate flag goes away once MR-0003 is decided) |
+
+Unchanged: employer activities in the last 12 months (3), open employer tasks (1), advising cases (1), advising notes (1, 1 open follow-up), features by delivery type, and BrightPath.

@@ -28,7 +28,7 @@ function RequirementsTrace() {
       <PageHead eyebrow="Settings" title="Requirements trace"
         sub="Every feature in this mock-up, how it would be delivered, the requirement it traces to, and where to see it." />
       <section className="card stack" aria-label="Feature list">
-        <p className="muted">Delivery types are team assumptions, not confirmed product facts. Features added for Milestone 3 are marked M3.</p>
+        <p className="muted">Delivery types are team assumptions, not confirmed product facts. Features added for Milestone 3 are marked M3; M4 changes are noted in the same column.</p>
         <div className="table-wrap">
           <table>
             <thead><tr><th>ID</th><th>Feature</th><th>Delivered by</th><th>Traces to</th><th>Where</th></tr></thead>
