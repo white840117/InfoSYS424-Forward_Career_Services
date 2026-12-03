@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { importAccess, mergeAccess } from '../access';
-import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SAMPLE_LABEL, SampleTag } from '../components/ui';
 import { useStore } from '../store';
 import type { MergeReview } from '../types';
 
 function FlagForm() {
   const { employers, flagDuplicate } = useStore();
   const names = employers.flatMap((e) => [e.name, ...e.aliases]);
+  const sampleNames = new Set(employers.filter((e) => e.sample).map((e) => e.name));
+  const opt = (n: string) => <option key={n} value={n}>{sampleNames.has(n) ? `${n} (${SAMPLE_LABEL})` : n}</option>;
   const [a, setA] = useState(names[0]);
   const [b, setB] = useState(names[1]);
   const [note, setNote] = useState('');
@@ -16,10 +18,10 @@ function FlagForm() {
     <form className="form card" style={{ background: '#FAFBFA' }}
       onSubmit={(ev) => { ev.preventDefault(); if (a === b) return; flagDuplicate(a, b, note); setNote(''); setDone(true); }}>
       <label>Record A
-        <select value={a} onChange={(e) => { setA(e.target.value); setDone(false); }}>{names.map((n) => <option key={n}>{n}</option>)}</select>
+        <select value={a} onChange={(e) => { setA(e.target.value); setDone(false); }}>{names.map(opt)}</select>
       </label>
       <label>Record B
-        <select value={b} onChange={(e) => { setB(e.target.value); setDone(false); }}>{names.map((n) => <option key={n}>{n}</option>)}</select>
+        <select value={b} onChange={(e) => { setB(e.target.value); setDone(false); }}>{names.map(opt)}</select>
       </label>
       <label>Reason (optional)
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. same contact" />
@@ -37,7 +39,7 @@ function MergeCard({ m }: { m: MergeReview }) {
   return (
     <article className="item">
       <div className="item-head">
-        <strong style={{ fontSize: 15, color: 'var(--heading)' }}>{m.id} · Possible duplicate: {m.recordA} / {m.recordB}</strong>
+        <strong style={{ fontSize: 15, color: 'var(--heading)' }}>{m.id} · Possible duplicate: {m.recordA} / {m.recordB}{m.sample && <SampleTag />}</strong>
         <Pill value={m.status} />
       </div>
       <div className="kv">
@@ -98,11 +100,11 @@ export default function Duplicates() {
             <tbody>
               {mergeReviews.map((m) => (
                 <tr key={m.id}>
-                  <td>{m.id}</td>
+                  <td>{m.id}{m.sample && <span className="sub"><SampleTag /></span>}</td>
                   <td>{m.recordA}<span className="sub">{m.recordB}</span></td>
                   <td>{m.flaggedBy}<span className="sub">{m.flaggedAt}</span></td>
                   <td>{m.decidedBy ?? <span className="muted">Not decided yet</span>}{m.decidedAt && <span className="sub">{m.decidedAt}</span>}</td>
-                  <td><Pill value={m.status} />{m.outcome && <span className="sub">{m.outcome}</span>}</td>
+                  <td><Pill value={m.status} />{m.outcome && <span className="sub">{m.status === 'Rejected' ? 'Reason: ' : ''}{m.outcome}</span>}</td>
                 </tr>
               ))}
             </tbody>

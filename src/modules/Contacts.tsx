@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { dashboardAccess, employerAccess } from '../access';
-import { Feature, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, PageHead, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
 import { ACTIVITIES, formatDate, useStore } from '../store';
 
 export function lastActivity(employerId: string) {
@@ -68,6 +68,7 @@ export default function Contacts() {
                   <tr key={e.id} className="clickable" onClick={() => nav(`/employers/${e.id}`)}>
                     <td>
                       <Link className="row-link" to={`/employers/${e.id}`} onClick={(ev) => ev.stopPropagation()}>{e.name}</Link>
+                      {e.sample && <SampleTag />}
                       <span className="sub">{e.aliases.length ? `Alias: ${e.aliases.join(', ')}` : 'No alias'}</span>
                       {term && !e.name.toLowerCase().includes(term) && e.aliases.some((a) => a.toLowerCase().includes(term)) && (
                         <span className="sub" style={{ color: 'var(--teal)' }}>Matched by alias</span>

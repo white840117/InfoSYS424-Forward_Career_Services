@@ -44,6 +44,13 @@ export function Feature({
   );
 }
 
+export const SAMPLE_LABEL = 'Sample (team-created)';
+
+/** Label for records the team added for the M4 merge review examples. */
+export function SampleTag() {
+  return <span className="sample-tag">{SAMPLE_LABEL}</span>;
+}
+
 export function LockedPlaceholder({ what, why }: { what: string; why?: string }) {
   return (
     <div className="locked" role="note">

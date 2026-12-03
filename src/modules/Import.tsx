@@ -6,8 +6,10 @@ import mergeData from '../data/mergeReviews.json';
 import sheet from '../data/spreadsheet.json';
 import type { Employer } from '../types';
 
-const CANON = employersData as Employer[];
-const CASE_FOR: Record<string, string> = { acme: mergeData[0].id, northstar: mergeData[1].id };
+// Only records that came from spreadsheet rows. The M4 sample records (team-created) are left out here.
+const CANON = (employersData as Employer[]).filter((e) => !e.sample);
+const IMPORT_MERGES = (mergeData as { id: string; sample?: boolean }[]).filter((m) => !m.sample);
+const CASE_FOR: Record<string, string> = { acme: IMPORT_MERGES[0].id, northstar: IMPORT_MERGES[1].id };
 type Row = (typeof sheet.rows)[number];
 const cell = (r: Row, c: string) => (r as unknown as Record<string, string>)[c];
 
@@ -139,7 +141,7 @@ export default function Import() {
         </ol>
         <p className="muted small">
           Step 1 used the case packet sample: {sheet.rows.length} spreadsheet rows became {CANON.length} employer
-          records after {mergeData.length} approved merges.
+          records after {IMPORT_MERGES.length} approved merges.
         </p>
 
         <h3>3. What staff stop doing</h3>

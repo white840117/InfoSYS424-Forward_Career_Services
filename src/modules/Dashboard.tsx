@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { dashboardAccess } from '../access';
 import {
-  CANDIDATE_NOTE, CategoryBadge, Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, Tiles,
+  CANDIDATE_NOTE, CategoryBadge, Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
 } from '../components/ui';
 import features from '../data/features.json';
 import integrations from '../data/integrations.json';
@@ -99,7 +99,7 @@ export default function Dashboard() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.employer.id}>
-                  <td><Link className="row-link" to={`/employers/${r.employer.id}`}>{r.employer.name}</Link></td>
+                  <td><Link className="row-link" to={`/employers/${r.employer.id}`}>{r.employer.name}</Link>{r.employer.sample && <SampleTag />}</td>
                   <td><Pill value={r.employer.relationshipStatus} /></td>
                   <td>{r.last.iso ? formatDate(r.last.iso) : r.last.label}<span className="sub">{r.last.source}</span></td>
                   <td>{r.result}</td>
@@ -120,7 +120,7 @@ export default function Dashboard() {
               <thead><tr><th>Where</th><th>Issue</th><th>Fix</th></tr></thead>
               <tbody>
                 {issues.map((i, n) => (
-                  <tr key={n}><td>{i.area}</td><td>{i.text}</td><td>{i.fix}</td></tr>
+                  <tr key={n}><td>{i.area}{employers.some((e) => e.sample && e.name === i.area) && <SampleTag />}</td><td>{i.text}</td><td>{i.fix}</td></tr>
                 ))}
               </tbody>
             </table>

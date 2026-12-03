@@ -24,5 +24,30 @@
     "decidedBy": "Priya Shah",
     "decidedAt": "Sprint 1 (sample date)",
     "outcome": "Merged into Northstar Bank"
+  },
+  {
+    "id": "MR-0003",
+    "recordA": "Northstar Bank",
+    "recordB": "Northstar Bank N.A.",
+    "flagSource": "System: basic name and contact match (contact Lisa Kim)",
+    "flaggedBy": "System (duplicate check on new record)",
+    "flaggedAt": "Sample date",
+    "routedTo": "Employer Relations Manager",
+    "status": "Pending manager decision",
+    "sample": true
+  },
+  {
+    "id": "MR-0004",
+    "recordA": "Acme Analytics Inc.",
+    "recordB": "Acme Logistics LLC",
+    "flagSource": "System: basic name match (\"Acme\")",
+    "flaggedBy": "System (duplicate check on new record)",
+    "flaggedAt": "Sample date",
+    "routedTo": "Employer Relations Manager",
+    "status": "Rejected",
+    "decidedBy": "Priya Shah",
+    "decidedAt": "Sample date",
+    "outcome": "Kept as separate records: different organizations (different contact and email domain)",
+    "sample": true
   }
 ]

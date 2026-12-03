@@ -33,5 +33,7 @@
     "relationshipStatus": "Dormant",
     "recruitingStage": "(none)",
     "importedLastActivity": "Jul 15"
-  }
+  },
+  {"id": "northstar-na", "name": "Northstar Bank N.A.", "aliases": [], "owner": {"name": "Employer-relations staff member", "title": "Employer relations", "email": ""}, "contacts": [{"name": "Lisa Kim", "title": "Contact", "email": "lisa.kim@northstarbank.example"}], "relationshipStatus": "Active", "recruitingStage": "Event partner", "sample": true, "recordNote": "Created by staff from a career fair sign-up. Likely duplicate of Northstar Bank."},
+  {"id": "acme-logistics", "name": "Acme Logistics LLC", "aliases": [], "owner": {"name": "Priya Shah", "title": "Relationship manager", "email": "Priya.Shah@edu.example"}, "contacts": [{"name": "Daniel Ortiz", "title": "Contact", "email": "daniel.ortiz@acmelogistics.example"}], "relationshipStatus": "Active", "recruitingStage": "Recruiting", "sample": true, "recordNote": "A different organization from Acme Analytics Inc."}
 ]

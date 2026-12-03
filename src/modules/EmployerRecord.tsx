@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { activityAccess, employerAccess } from '../access';
-import { Feature, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
 import picklists from '../data/picklists.json';
 import { ACTIVITIES, formatDate, useStore } from '../store';
 import { TaskItem } from './Workflows';
@@ -21,6 +21,7 @@ export default function EmployerRecord() {
       <Link className="back" to="/employers">← All employers</Link>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <h1>{e.name}</h1>
+        {e.sample && <SampleTag />}
         <span className="muted small">Relationship status</span><Pill value={e.relationshipStatus} />
         <span className="muted small">Recruiting stage</span>
         {e.recruitingStage === '(none)' ? <span className="muted">(none)</span> : <Pill value={e.recruitingStage} />}
@@ -71,6 +72,7 @@ export default function EmployerRecord() {
             {!canEdit && <ReadOnlyNote>Read-only for {role.label}.</ReadOnlyNote>}
             <dl className="fields">
               <dt>Account name</dt><dd>{e.name}</dd>
+              {e.recordNote && <><dt>Record note</dt><dd>{e.recordNote}</dd></>}
               <dt>Aliases</dt><dd>{e.aliases.length ? e.aliases.join(', ') : <span className="muted">(none)</span>}</dd>
               <dt>Relationship owner</dt>
               <dd>

@@ -36,6 +36,10 @@ export interface Employer {
   recruitingStage: string;
   /** Latest "Last Activity" from the case packet spreadsheet (no year or type given). */
   importedLastActivity?: string;
+  /** M4: sample record created by the team (not from the case packet). */
+  sample?: boolean;
+  /** Free-text note on the record (used by the M4 sample records). */
+  recordNote?: string;
 }
 
 export interface EventDetails {
@@ -115,4 +119,6 @@ export interface MergeReview {
   decidedBy?: string;
   decidedAt?: string;
   outcome?: string;
+  /** M4: sample case created by the team (not from the case packet). */
+  sample?: boolean;
 }
