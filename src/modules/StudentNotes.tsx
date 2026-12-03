@@ -4,7 +4,7 @@ import { canOpenAdvisingCase } from '../access';
 import { Feature, LockedPlaceholder, PageHead, Pill } from '../components/ui';
 import { formatDate, useStore } from '../store';
 import type { AdvisingCase } from '../types';
-import { TaskView } from './Workflows';
+import { reminderRecipients, TaskView } from './Workflows';
 
 const today = () => {
   const d = new Date();
@@ -129,7 +129,8 @@ export function AdvisingCaseView() {
               </div>
               <div className="stack" style={{ gap: 8 }}>
                 <h3>Advising follow-ups</h3>
-                {c.followUps.map((f) => <TaskView key={f.id} task={f} onToggle={() => toggleFollowUp(c.id, f.id)} />)}
+                {c.followUps.map((f) => <TaskView key={f.id} task={f} onToggle={() => toggleFollowUp(c.id, f.id)}
+                  recipients={reminderRecipients(c)} label={isBackup ? 'Backup advisor' : undefined} />)}
                 <p className="muted small">Follow-up workflow: R9 (Tasks and follow-ups).</p>
               </div>
             </Feature>
