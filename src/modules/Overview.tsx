@@ -17,7 +17,7 @@ const DEMO: { role: RoleId; to: string; step: string; proves: string; ids: strin
   { role: 'manager', to: '/duplicates', step: 'Duplicate review',
     proves: 'Approve the pending case MR-0003, then point to the rejected case MR-0004 and its reason in merge history.', ids: 'R4, R5' },
   { role: 'staff', to: '/employers', step: 'Employers: search "North Star", open Northstar Bank',
-    proves: 'One governed Northstar Bank record, found by its alias, with one owner and controlled status fields. (The activity timeline with entries is on Acme Analytics Inc.)', ids: 'R1, R2' },
+    proves: 'One governed Northstar Bank record, found by its alias, with one owner, controlled status fields and one activity timeline (call, event and task).', ids: 'R1, R2' },
   { role: 'director', to: '/dashboard', step: 'Director dashboard',
     proves: 'Aggregate, de-identified view, with data-quality flags including BrightPath.', ids: 'R6, R12' },
   { role: 'advisorOther', to: '/notes/CASE-0002', step: 'Student Notes: Jordan Lee', guardrail: true,

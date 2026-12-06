@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityAccess, canOpenAdvisingCase } from '../access';
-import { Feature, FeatureId, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, FeatureId, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
 import { useStore } from '../store';
 import type { AdvisingCase, Task } from '../types';
 
@@ -17,7 +17,7 @@ export function TaskView({ task, onToggle, summary, recipients, label }: {
   return (
     <div className="item">
       <div className="item-head">
-        <strong style={{ fontSize: 15, color: 'var(--heading)' }}>{task.title}</strong>
+        <strong style={{ fontSize: 15, color: 'var(--heading)' }}>{task.title}{task.sample && <SampleTag />}</strong>
         <span className="btn-row" style={{ gap: 6 }}>
           {label && <span className="pill pill-blue">{label}</span>}
           <Pill value={task.status} />
@@ -75,7 +75,7 @@ function TeamTasks() {
           <tbody>
             {shown.map((t) => (
               <tr key={t.id}>
-                <td>{t.title}{t.employerId && <span className="sub">Employer: <Link to={`/employers/${t.employerId}`}>{empName(t.employerId)}</Link></span>}</td>
+                <td>{t.title}{t.sample && <SampleTag />}{t.employerId && <span className="sub">Employer: <Link to={`/employers/${t.employerId}`}>{empName(t.employerId)}</Link></span>}</td>
                 <td>{t.assignedTo}</td>
                 <td>{t.due}</td>
                 <td><Pill value={t.status} /></td>
@@ -86,7 +86,7 @@ function TeamTasks() {
           </tbody>
         </table>
       </div>
-      <p className="muted small">The sample data has one employer task, so the owner filter lists one owner.</p>
+      {owners.length === 1 && <p className="muted small">Every employer task in the sample data belongs to {owners[0]}, so the owner filter lists one owner.</p>}
     </Feature>
   );
 }

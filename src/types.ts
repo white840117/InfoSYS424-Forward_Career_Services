@@ -58,6 +58,8 @@ export interface Activity {
   body: string;
   loggedBy?: string;
   event?: EventDetails;
+  /** Sample record created by the team (not from the case packet). */
+  sample?: boolean;
 }
 
 export interface Task {
@@ -68,6 +70,8 @@ export interface Task {
   due: string;
   reminder: string;
   status: 'Open' | 'Done';
+  /** Sample record created by the team (not from the case packet). */
+  sample?: boolean;
 }
 
 export interface AdvisingNote {

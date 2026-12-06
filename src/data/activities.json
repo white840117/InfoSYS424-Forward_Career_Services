@@ -31,6 +31,31 @@
       "title": "Recruiting relationship established",
       "body": "Initial conversation with Michael Harris about campus recruiting.",
       "loggedBy": "Priya Shah"
+    },
+    {
+      "id": "act-northstar-0901",
+      "employerId": "northstar",
+      "date": "2026-09-01",
+      "type": "Outreach",
+      "title": "Introductory call with Lisa Kim",
+      "body": "First call with Lisa Kim about campus recruiting and the fall career fair. Priya will send the fair registration details.",
+      "loggedBy": "Priya Shah",
+      "sample": true
+    },
+    {
+      "id": "evt-northstar-fair",
+      "employerId": "northstar",
+      "date": "2026-09-07",
+      "type": "Employer event",
+      "title": "Fall Career Fair",
+      "body": "Northstar Bank attended.",
+      "sample": true,
+      "event": {
+        "participation": "Attended",
+        "representative": "Lisa Kim",
+        "source": "Event platform",
+        "lastImported": "Sep 8, 2026, 9:00 AM"
+      }
     }
   ],
   "tasks": [
@@ -42,6 +67,16 @@
       "due": "Nov 20, 2026 (sample date)",
       "reminder": "1 day before due date (sample)",
       "status": "Open"
+    },
+    {
+      "id": "task-northstar-followup",
+      "employerId": "northstar",
+      "title": "Send career fair follow-up to Lisa Kim",
+      "assignedTo": "Priya Shah",
+      "due": "Dec 15, 2026 (sample date)",
+      "reminder": "1 day before due date (sample)",
+      "status": "Open",
+      "sample": true
     }
   ]
 }

@@ -44,14 +44,14 @@ export default function EmployerRecord() {
               {myTasks.map((t) => (
                 <li key={t.id}>
                   <span className="t-meta">Task · {t.status === 'Open' ? `Due ${t.due}` : 'Done'}</span>
-                  <span className="t-title">{t.title}</span>
+                  <span className="t-title">{t.title}{t.sample && <SampleTag />}</span>
                   {act !== 'summary' && <span className="muted small">Assigned to {t.assignedTo} · see Follow-up task</span>}
                 </li>
               ))}
               {timeline.map((a) => (
                 <li key={a.id}>
                   <span className="t-meta">{formatDate(a.date, true)} · {a.type}</span>
-                  <span className="t-title">{a.title}</span>
+                  <span className="t-title">{a.title}{a.sample && <SampleTag />}</span>
                   {act !== 'summary' && <p className="muted">{a.body}</p>}
                   {act !== 'summary' && a.loggedBy && <span className="muted small">Logged by {a.loggedBy} · Employer relations</span>}
                   {a.event && (

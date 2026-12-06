@@ -108,3 +108,28 @@ Unchanged: employer activities in the last 12 months (3), open employer tasks (1
 | Change | Category | Trace | Where |
 |---|---|---|---|
 | Removed the "Reference mock-up, not the real product" banner from the top of every page, at the team's request, so the prototype looks like a real site. The course (Milestones 3 and 4) asks only that assumptions are clearly labeled; every feature still carries its category badge, and Settings → About this mock-up still explains how to read the badges. README rule 3 and its checklist line are updated | (layout only) | Team decision | Every page |
+
+### After M4: Northstar Bank timeline (sample, team-created)
+
+At the team's request, Northstar Bank gets timeline activity so the demo and UAT-05 can show its full history. README Section 2, rule 6 is relaxed for these records only: each is labeled "Sample (team-created)" wherever it appears. Dates follow the case packet spreadsheet rows for Northstar (Sep 1 with L. Kim; Sep 7, Event, with Lisa Kim); the year 2026 is a team assumption.
+
+| Change | Category | Trace | Where |
+|---|---|---|---|
+| Outreach, Sep 1, 2026: introductory call with Lisa Kim, logged by Priya Shah | Configuration (R2) | Case packet spreadsheet row 3; team sample | Northstar Bank record |
+| Employer event, Sep 7, 2026: Fall Career Fair, attended, representative Lisa Kim, source Event platform | Configuration (R2) + Integration (event data) | Case packet spreadsheet row 5; team sample | Northstar Bank record; Events |
+| Task: send career fair follow-up to Lisa Kim, Priya Shah, due Dec 15, 2026 (sample date), reminder 1 day before | Configuration (workflow, R9) | Team sample | Northstar Bank record; Tasks and follow-ups |
+| Activity counts on the tiles now use plurals ("2 employer events") | (wording) | | Director dashboard; Engagement report |
+
+Count changes (before → after):
+
+| Where | Before | After |
+|---|---|---|
+| Employer activities, last 12 months | 3 (1 recruiting call · 1 employer event · 1 outreach) | 5 (1 recruiting call · 2 employer events · 2 outreaches) |
+| Open employer tasks | 1 | 2 |
+| Employers at events | 1 of 5 (1 event participation record) | 2 of 5 (2 event participation records) |
+| Rule check, Northstar Bank | Cannot evaluate / Needs review (Sep 7 from the spreadsheet, no year) | Active / Matches (Sep 7, 2026 on the timeline) |
+| Data-quality flags | 7 | 6 (the Northstar "Needs review" flag is gone; 5 after MR-0003 is decided) |
+| Manager team task list | 1 task | 2 tasks, both Priya Shah (the owner filter still lists one owner) |
+| Events page | 1 event | 2 events |
+
+Unchanged: Active employers 4 of 5, advising totals, BrightPath.

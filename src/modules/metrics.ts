@@ -73,7 +73,7 @@ export function employerTiles(employers: Employer[], tasks: Task[], today = new 
   const recent = ACTIVITIES.filter((a) => new Date(a.date + 'T12:00:00') >= start);
   const byType = new Map<string, number>();
   recent.forEach((a) => byType.set(a.type, (byType.get(a.type) ?? 0) + 1));
-  const typeText = [...byType.entries()].map(([t, n]) => `${n} ${t.toLowerCase()}`).join(' · ');
+  const typeText = [...byType.entries()].map(([t, n]) => `${n} ${t.toLowerCase()}${n === 1 ? '' : /(ch|sh|s)$/.test(t) ? 'es' : 's'}`).join(' · ');
   const openTasks = tasks.filter((t) => t.status === 'Open').length;
   return [
     { label: 'Active employers', value: `${active} of ${employers.length}`, sub: 'Recorded Relationship status' },
