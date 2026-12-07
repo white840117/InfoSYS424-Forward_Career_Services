@@ -52,7 +52,7 @@ Added to demonstrate the recommended direction (configure the university's CRM, 
 
 | ID | Feature | Category | Traces to | Where in the prototype |
 |---|---|---|---|---|
-| R12 | Director dashboard: candidate metrics, active employer rule check, data-quality flags, readiness of the CRM recommendation. Director's landing page | Configuration (rule check block: Customization; event and advising totals: Integration) | M1 FR (reports without manual cleanup); Sprint 2 Review (Thomas) | Director dashboard |
+| R12 | Director dashboard: engagement metrics, active employer rule check, data-quality flags, readiness of the CRM recommendation. Director's landing page | Configuration (rule check block: Customization; event and advising totals: Integration) | M1 FR (reports without manual cleanup); Sprint 2 Review (Thomas) | Director dashboard |
 | R13 | Spreadsheet retirement plan: where each column lives, cutover steps, what staff stop doing | Configuration | Client Update 3; M3 evaluation matrix (reduction of parallel manual tracking) | Settings → Import preview |
 | R14 | Note access log: who opened, added to, or was blocked from an advising case, and when. Holds no note content | Configuration | M1 NFR (log who accessed advising notes); M3 matrix (protection of private advising notes) | Student Notes → case; Settings → Note access log |
 
@@ -61,7 +61,7 @@ Changes to existing features:
 | Change | Where |
 |---|---|
 | R1: search employers by name, alias or contact, with "Matched by alias" (Sprint 2 Review, Priya) | Employers |
-| R6: the report shows candidate metric counts instead of "Metrics pending", labeled as not confirmed by the Director | Engagement report |
+| R6: the report shows engagement metric counts instead of "Metrics pending" | Engagement report |
 | R10: the Director can approve version 1 (session only); Business rules shows version history. Approval does not change recorded statuses | Director dashboard; Settings → Business rules |
 | Requirements trace page lists R1–R14 and A1 with delivery type, trace and a link to each screen (data in `src/data/features.json`) | Settings → Requirements trace |
 | Access matrix gains rows for the Director dashboard and the note access log | Settings → Roles and access |
@@ -72,7 +72,6 @@ Notes:
 
 - **Moved from README 5.2 at the team's request for M3:** alias search and the note access log.
 - **Still not built:** advisor employer summary, fuzzy matching, automatic alias on merge, and automatic reassignment to the backup advisor. Since M4 the backup advisor also gets follow-up reminders, but the follow-up stays assigned to the assigned advisor.
-- **Candidate metrics** come from the Sprint 2 Review (AI-simulated) and still need the Director's confirmation.
 - **Rule check:** Northstar Bank and BrightPath show "Needs review" because their last activity came from the spreadsheet without a year.
 - **Session only:** rule approval and log entries last for the browser session.
 
@@ -133,3 +132,9 @@ Count changes (before → after):
 | Events page | 1 event | 2 events |
 
 Unchanged: Active employers 4 of 5, advising totals, BrightPath.
+
+### After M4: metrics note removed
+
+| Change | Category | Trace | Where |
+|---|---|---|---|
+| Removed the 'candidate metrics, not confirmed by the Director' note; the team treats the metrics as confirmed. | (wording) | Team decision | Engagement report; Director dashboard |

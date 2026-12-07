@@ -98,7 +98,7 @@ export default function Overview() {
         <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <li><strong>Employer-relations staff and manager</strong> land on Employers. Staff flag duplicates in Duplicate review; the manager approves or rejects.</li>
           <li><strong>Career Advisors</strong> land on Student Notes. Only the assigned and backup advisor can open Jordan Lee's notes and add a note.</li>
-          <li><strong>Director</strong> lands on the Director dashboard: candidate metrics, the active employer rule check (and approval), data-quality flags, and readiness of the CRM recommendation. Everything is aggregate and de-identified.</li>
+          <li><strong>Director</strong> lands on the Director dashboard: engagement metrics, the active employer rule check (and approval), data-quality flags, and readiness of the CRM recommendation. Everything is aggregate and de-identified.</li>
           <li><strong>University IT</strong> (demo role) sees only Settings. <strong>Administrator</strong> (demo role) sees every module, but contents still follow the access matrix, so advising notes stay locked.</li>
         </ul>
         <p className="muted small">Changes you make (picklists, tasks, notes, merge decisions, rule approval, Settings access, note access log) last only for this browser session. Nothing is saved to a server.</p>

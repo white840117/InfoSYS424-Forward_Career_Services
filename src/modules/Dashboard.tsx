@@ -1,9 +1,9 @@
 // Director dashboard (R12): Thomas Nguyen's landing page. Aggregate and de-identified only.
-// All counts come from the sample data; candidate metrics are labeled unconfirmed.
+// All counts come from the sample data.
 import { Link } from 'react-router-dom';
 import { dashboardAccess } from '../access';
 import {
-  CANDIDATE_NOTE, CategoryBadge, Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
+  CategoryBadge, Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
 } from '../components/ui';
 import features from '../data/features.json';
 import integrations from '../data/integrations.json';
@@ -77,7 +77,6 @@ export default function Dashboard() {
       <Feature id="R12" title="Engagement at a glance" category="Configuration"
         description="Built from employer records, activities and tasks already in the CRM.">
         <Tiles tiles={employerTiles(employers, tasks)} />
-        <p className="note-assume">{CANDIDATE_NOTE}</p>
       </Feature>
 
       <Feature id="R10" title="Active employer rule check" category="Customization"

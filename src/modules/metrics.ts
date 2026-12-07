@@ -66,7 +66,7 @@ export function ruleCheck(employers: Employer[], today = new Date()): RuleRow[] 
 }
 
 
-/** Candidate employer-side metrics (Sprint 2 Review, AI-simulated; not confirmed by the Director). */
+/** Employer-side metrics (Sprint 2 Review). */
 export function employerTiles(employers: Employer[], tasks: Task[], today = new Date()): Tile[] {
   const active = employers.filter((e) => e.relationshipStatus === 'Active').length;
   const start = windowStart(today);

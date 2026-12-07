@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { dashboardAccess, reportAccess } from '../access';
-import { CANDIDATE_NOTE, Feature, PageHead, Pill, Tiles } from '../components/ui';
+import { Feature, PageHead, Pill, Tiles } from '../components/ui';
 import { useStore } from '../store';
 import { employerTiles } from './metrics';
 
@@ -21,7 +21,7 @@ export default function Reports() {
             : `You are viewing as ${role.label}: aggregate counts only.`}
         </div>
         <Tiles tiles={employerTiles(employers, tasks)} />
-        <p className="note-assume">{CANDIDATE_NOTE} Counts come from the sample data only.</p>
+        <p className="note-assume">Counts come from the sample data only.</p>
         {dashboardAccess(role.id) !== 'none' && (
           <p className="small">Rule check, data-quality flags and advising totals: <Link to="/dashboard">Director dashboard</Link>.</p>
         )}

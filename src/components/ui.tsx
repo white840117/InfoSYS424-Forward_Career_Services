@@ -132,6 +132,3 @@ export function Tiles({ tiles }: { tiles: Tile[] }) {
     </div>
   );
 }
-
-export const CANDIDATE_NOTE =
-  'Candidate metrics from the Sprint 2 Review (AI-simulated). The Director has not confirmed this list.';
