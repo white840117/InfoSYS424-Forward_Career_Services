@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { employerTiles } from './metrics';
 
 export default function Reports() {
-  const { role, employers, tasks, showNotes } = useStore();
+  const { role, employers, activities, tasks, showNotes } = useStore();
   const clean = useClean();
   const deid = reportAccess(role.id) === 'deidentified';
 
@@ -21,7 +21,7 @@ export default function Reports() {
             ? 'You are viewing as Director: aggregate, de-identified counts only. Advising data appears only as totals, never by student.'
             : `You are viewing as ${clean(role.label)}: aggregate counts only.`}
         </div>
-        <Tiles tiles={employerTiles(employers, tasks, showNotes)} />
+        <Tiles tiles={employerTiles(employers, activities, tasks, showNotes)} />
         {showNotes && <p className="note-assume">Counts come from the sample data only.</p>}
         {dashboardAccess(role.id) !== 'none' && (
           <p className="small">Rule check, data-quality flags and advising totals: <Link to="/dashboard">Director dashboard</Link>.</p>

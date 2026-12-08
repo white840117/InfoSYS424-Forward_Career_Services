@@ -1,20 +1,72 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { activityAccess, employerAccess } from '../access';
 import { Feature, Pill, ReadOnlyNote, SampleTag, useClean } from '../components/ui';
 import picklists from '../data/picklists.json';
-import { ACTIVITIES, formatDate, useStore } from '../store';
+import { formatDate, useStore } from '../store';
 import { TaskItem } from './Workflows';
+
+/** Activity types staff can log. Employer events come only from the Event Platform. */
+const LOG_TYPES = ['Recruiting call', 'Outreach', 'Meeting'];
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** Inline "Log activity" form (employer Edit roles only). */
+function LogActivityForm({ employerId, onDone }: { employerId: string; onDone: (saved: boolean) => void }) {
+  const { addActivity } = useStore();
+  const max = todayIso();
+  const [type, setType] = useState(LOG_TYPES[0]);
+  const [date, setDate] = useState(max);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const ok = !!title.trim() && !!date && date <= max;
+  return (
+    <form className="form card" style={{ background: '#FAFBFA' }} aria-label="Log activity"
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (!ok) return;
+        addActivity({ employerId, type, date, title, body });
+        onDone(true);
+      }}>
+      <label>Type
+        <select value={type} onChange={(ev) => setType(ev.target.value)}>
+          {LOG_TYPES.map((t) => <option key={t}>{t}</option>)}
+        </select>
+      </label>
+      <label>Date
+        <input type="date" value={date} max={max} required onChange={(ev) => setDate(ev.target.value)} />
+      </label>
+      <label>Title
+        <input value={title} required onChange={(ev) => setTitle(ev.target.value)} />
+      </label>
+      <label style={{ gridColumn: '1 / -1' }}>Summary (optional)
+        <textarea value={body} onChange={(ev) => setBody(ev.target.value)} />
+      </label>
+      {date > max && <span className="muted small" role="status">The date cannot be in the future.</span>}
+      <div className="btn-row">
+        <button className="btn" type="submit" disabled={!ok}>Save</button>
+        <button className="btn secondary" type="button" onClick={() => onDone(false)}>Cancel</button>
+      </div>
+    </form>
+  );
+}
 
 export default function EmployerRecord() {
   const { id } = useParams();
-  const { role, employers, updateEmployer, tasks, showNotes } = useStore();
+  const { role, employers, activities, updateEmployer, tasks, showNotes } = useStore();
   const clean = useClean();
+  const [logging, setLogging] = useState(false);
+  const [logged, setLogged] = useState(false);
+  useEffect(() => { setLogging(false); setLogged(false); }, [id]);
   const e = employers.find((x) => x.id === id);
   if (!e) return <p>Employer not found. <Link to="/employers">Back to all employers</Link></p>;
 
   const canEdit = employerAccess(role.id) === 'edit';
   const act = activityAccess(role.id);
-  const timeline = ACTIVITIES.filter((a) => a.employerId === e.id).sort((a, b) => b.date.localeCompare(a.date));
+  const timeline = activities.filter((a) => a.employerId === e.id).sort((a, b) => b.date.localeCompare(a.date));
   const myTasks = tasks.filter((t) => t.employerId === e.id);
 
   return (
@@ -34,7 +86,12 @@ export default function EmployerRecord() {
           title="Activity timeline"
           category="Configuration"
           description="Calls, tasks and employer events for this employer in one view."
+          actions={canEdit && !logging
+            ? <button className="btn" type="button" onClick={() => { setLogging(true); setLogged(false); }}>Log activity</button>
+            : undefined}
         >
+          {logging && <LogActivityForm employerId={e.id} onDone={(saved) => { setLogging(false); setLogged(saved); }} />}
+          {logged && <p role="status" style={{ color: 'var(--teal)', margin: 0 }}>Activity logged.</p>}
           {act === 'summary' && (
             <ReadOnlyNote>Summary view: Career Advisors see what happened and when, not the activity details.</ReadOnlyNote>
           )}
@@ -53,7 +110,7 @@ export default function EmployerRecord() {
                 <li key={a.id}>
                   <span className="t-meta">{formatDate(a.date, true)} · {a.type}</span>
                   <span className="t-title">{a.title}{a.sample && <SampleTag />}</span>
-                  {act !== 'summary' && <p className="muted">{a.body}</p>}
+                  {act !== 'summary' && a.body && <p className="muted">{a.body}</p>}
                   {act !== 'summary' && a.loggedBy && <span className="muted small">Logged by {a.loggedBy} · Employer relations</span>}
                   {a.event && (
                     <span className="muted small">

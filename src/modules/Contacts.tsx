@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { dashboardAccess, employerAccess } from '../access';
 import { Feature, PageHead, Pill, ReadOnlyNote, SampleTag, useClean } from '../components/ui';
-import { ACTIVITIES, formatDate, useStore } from '../store';
+import { formatDate, useStore } from '../store';
+import type { Activity } from '../types';
 
-export function lastActivity(employerId: string) {
-  return ACTIVITIES.filter((a) => a.employerId === employerId).sort((a, b) => b.date.localeCompare(a.date))[0];
+export function lastActivity(activities: Activity[], employerId: string) {
+  return activities.filter((a) => a.employerId === employerId).sort((a, b) => b.date.localeCompare(a.date))[0];
 }
 
 export default function Contacts() {
-  const { role, employers, rule, showNotes } = useStore();
+  const { role, employers, activities, rule, showNotes } = useStore();
   const clean = useClean();
   const nav = useNavigate();
   const access = employerAccess(role.id);
@@ -64,7 +65,7 @@ export default function Contacts() {
                 <tr><td colSpan={6} className="muted">No employer matches "{q.trim()}". Check the spelling, or add the employer if it is new.</td></tr>
               )}
               {shown.map((e) => {
-                const last = lastActivity(e.id);
+                const last = lastActivity(activities, e.id);
                 return (
                   <tr key={e.id} className="clickable" onClick={() => nav(`/employers/${e.id}`)}>
                     <td>

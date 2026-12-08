@@ -12,7 +12,6 @@ import type {
 } from './types';
 
 export const ROLES = rolesData as Role[];
-export const ACTIVITIES = activitiesData.activities as Activity[];
 
 const ROLE_KEY = 'fcs-crm-role';
 
@@ -44,6 +43,9 @@ interface Store {
   role: Role;
   setRole: (id: RoleId) => void;
   employers: Employer[];
+  /** Employer activities (timeline). Session state: a reload restores activities.json. */
+  activities: Activity[];
+  addActivity: (a: NewActivity) => void;
   updateEmployer: (id: string, patch: Partial<Employer>) => void;
   tasks: Task[];
   toggleTask: (id: string) => void;
@@ -69,6 +71,14 @@ interface Store {
   setShowNotes: (on: boolean) => void;
 }
 
+export interface NewActivity {
+  employerId: string;
+  type: string;
+  date: string;
+  title: string;
+  body: string;
+}
+
 export interface NewNote {
   date: string;
   type: string;
@@ -84,6 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [roleId, setRoleId] = useState<RoleId>(readRole);
   const [employers, setEmployers] = useState<Employer[]>(employersData as Employer[]);
   const [tasks, setTasks] = useState<Task[]>(activitiesData.tasks as Task[]);
+  const [activities, setActivities] = useState<Activity[]>(activitiesData.activities as Activity[]);
   const [advisingCases, setAdvising] = useState<AdvisingCase[]>(advisingData as AdvisingCase[]);
   const [mergeReviews, setMerge] = useState<MergeReview[]>(mergeData as MergeReview[]);
   const [settingsRoles, setSettingsRoles] = useState<RoleId[]>(SETTINGS_FIXED);
@@ -103,6 +114,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       role,
       setRole: (id) => { setRoleId(id); writeRole(id); },
       employers,
+      activities,
+      addActivity: (a) =>
+        setActivities((list) => [...list, {
+          id: `act-${Date.now()}-${list.length}`, employerId: a.employerId, date: a.date, type: a.type,
+          title: a.title.trim(), body: a.body.trim(), loggedBy: role.user,
+        }]),
       updateEmployer: (id, patch) =>
         setEmployers((list) => list.map((e) => (e.id === id ? { ...e, ...patch } : e))),
       tasks,
@@ -160,6 +177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               contacts: [...e.contacts, ...gone.contacts.filter((g) => !e.contacts.some((k) => k.name === g.name))],
             }));
             setTasks((list) => list.map((t) => (t.employerId === gone.id ? { ...t, employerId: keep.id } : t)));
+            setActivities((list) => list.map((x) => (x.employerId === gone.id ? { ...x, employerId: keep.id } : x)));
             outcome = `Merged into ${keep.name}; ${gone.name} kept as an alias`;
           } else if (keep && gone) {
             outcome = `Approved: ${c.recordA} and ${c.recordB} are already one record`;
@@ -207,7 +225,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       showNotes,
       setShowNotes,
     };
-  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, assignmentLog, showNotes]);
+  }, [roleId, employers, activities, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, assignmentLog, showNotes]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

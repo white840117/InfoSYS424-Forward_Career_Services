@@ -1,9 +1,9 @@
 // Calculations shared by the Director dashboard (R12) and the Engagement report (R6).
 // Every number is counted from the sample data in src/data. Nothing is invented.
 import { employerAccess } from '../access';
-import { ACTIVITIES, ROLES } from '../store';
+import { ROLES } from '../store';
 import type { Tile } from '../components/ui';
-import type { AdvisingCase, Employer, MergeReview, Task } from '../types';
+import type { Activity, AdvisingCase, Employer, MergeReview, Task } from '../types';
 
 /** Most recent engagement for an employer: a dated timeline activity, else the spreadsheet value. */
 export interface LastSeen {
@@ -12,8 +12,8 @@ export interface LastSeen {
   source: 'Activity timeline' | 'Spreadsheet import (no year)' | 'None';
 }
 
-export function lastSeen(e: Employer): LastSeen {
-  const latest = ACTIVITIES.filter((a) => a.employerId === e.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+export function lastSeen(e: Employer, activities: Activity[]): LastSeen {
+  const latest = activities.filter((a) => a.employerId === e.id).sort((a, b) => b.date.localeCompare(a.date))[0];
   if (latest) return { label: latest.date, iso: latest.date, source: 'Activity timeline' };
   if (e.importedLastActivity) return { label: e.importedLastActivity, source: 'Spreadsheet import (no year)' };
   return { label: 'None', source: 'None' };
@@ -38,10 +38,10 @@ export interface RuleRow {
 }
 
 /** Applies the proposed rule (v1): active if any recorded engagement in the last 12 months. */
-export function ruleCheck(employers: Employer[], today = new Date()): RuleRow[] {
+export function ruleCheck(employers: Employer[], activities: Activity[], today = new Date()): RuleRow[] {
   const start = windowStart(today);
   return employers.map((e) => {
-    const last = lastSeen(e);
+    const last = lastSeen(e, activities);
     let result: RuleResult;
     if (last.iso) result = new Date(last.iso + 'T12:00:00') >= start ? 'Active' : 'Dormant';
     else if (last.source === 'None') result = 'Dormant';
@@ -67,10 +67,10 @@ export function ruleCheck(employers: Employer[], today = new Date()): RuleRow[] 
 
 
 /** Employer-side metrics (Sprint 2 Review). */
-export function employerTiles(employers: Employer[], tasks: Task[], notes = true, today = new Date()): Tile[] {
+export function employerTiles(employers: Employer[], activities: Activity[], tasks: Task[], notes = true, today = new Date()): Tile[] {
   const active = employers.filter((e) => e.relationshipStatus === 'Active').length;
   const start = windowStart(today);
-  const recent = ACTIVITIES.filter((a) => new Date(a.date + 'T12:00:00') >= start);
+  const recent = activities.filter((a) => new Date(a.date + 'T12:00:00') >= start);
   const byType = new Map<string, number>();
   recent.forEach((a) => byType.set(a.type, (byType.get(a.type) ?? 0) + 1));
   const typeText = [...byType.entries()].map(([t, n]) => `${n} ${t.toLowerCase()}${n === 1 ? '' : /(ch|sh|s)$/.test(t) ? 'es' : 's'}`).join(' · ');
@@ -83,8 +83,8 @@ export function employerTiles(employers: Employer[], tasks: Task[], notes = true
 }
 
 /** Totals that depend on the Event Platform and University Student System connections. */
-export function sourceTiles(employers: Employer[], cases: AdvisingCase[]): Tile[] {
-  const events = ACTIVITIES.filter((a) => a.event);
+export function sourceTiles(employers: Employer[], activities: Activity[], cases: AdvisingCase[]): Tile[] {
+  const events = activities.filter((a) => a.event);
   const attending = new Set(events.filter((a) => a.event!.participation === 'Attended').map((a) => a.employerId));
   const notes = cases.reduce((n, c) => n + c.notes.length, 0);
   const openFollowUps = cases.reduce((n, c) => n + c.followUps.filter((f) => f.status === 'Open').length, 0);

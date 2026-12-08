@@ -3,12 +3,11 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activityAccess } from '../access';
 import { Feature, PageHead, ReadOnlyNote, SampleTag } from '../components/ui';
-import { ACTIVITIES, formatDate, useStore } from '../store';
-
-const EVENTS = ACTIVITIES.filter((a) => a.event);
+import { formatDate, useStore } from '../store';
 
 export function EventsDirectory() {
-  const { employers } = useStore();
+  const { employers, activities } = useStore();
+  const EVENTS = activities.filter((a) => a.event);
   const nav = useNavigate();
   const name = (id: string) => employers.find((e) => e.id === id)?.name ?? id;
   return (
@@ -38,8 +37,8 @@ export function EventsDirectory() {
 
 export function EventRecord() {
   const { id } = useParams();
-  const { role, employers, showNotes } = useStore();
-  const ev = EVENTS.find((x) => x.id === id);
+  const { role, employers, activities, showNotes } = useStore();
+  const ev = activities.filter((a) => a.event).find((x) => x.id === id);
   if (!ev) return <p>Event not found. <Link to="/events">Back to events</Link></p>;
   const emp = employers.find((e) => e.id === ev.employerId);
   const summary = activityAccess(role.id) === 'summary';

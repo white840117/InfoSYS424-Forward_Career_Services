@@ -56,7 +56,7 @@ function Readiness() {
 }
 
 export default function Dashboard() {
-  const { role, employers, tasks, mergeReviews, advisingCases, rule, approveRule, showNotes } = useStore();
+  const { role, employers, activities, tasks, mergeReviews, advisingCases, rule, approveRule, showNotes } = useStore();
   const clean = useClean();
   const access = dashboardAccess(role.id);
   const head = (
@@ -67,7 +67,7 @@ export default function Dashboard() {
     return <>{head}<LockedPlaceholder what="the Director dashboard" /></>;
   }
 
-  const rows = ruleCheck(employers);
+  const rows = ruleCheck(employers, activities);
   const issues = dataQuality(employers, mergeReviews, rows);
 
   return (
@@ -77,7 +77,7 @@ export default function Dashboard() {
 
       <Feature id="R12" title="Engagement at a glance" category="Configuration"
         description="Built from employer records, activities and tasks already in the CRM.">
-        <Tiles tiles={employerTiles(employers, tasks, showNotes)} />
+        <Tiles tiles={employerTiles(employers, activities, tasks, showNotes)} />
       </Feature>
 
       <Feature id="R10" title="Active employer rule check" category="Customization"
@@ -132,7 +132,7 @@ export default function Dashboard() {
 
       <Feature id="R6" title="Event and advising totals" category="Integration"
         description="Sample totals. Live values need the Event Platform and University Student System connections, which are not built yet.">
-        <Tiles tiles={sourceTiles(employers, advisingCases)} />
+        <Tiles tiles={sourceTiles(employers, activities, advisingCases)} />
         <p className="muted small">Advising data appears only as totals. No student name or note is shown here. Connection status: <Link to="/reports">Engagement report → Report data sources</Link>.</p>
       </Feature>
 
