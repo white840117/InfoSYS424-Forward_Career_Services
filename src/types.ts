@@ -104,6 +104,18 @@ export interface NoteAccessEntry {
   at: string;
 }
 
+/** One change made on the Advisor assignment page (session only). */
+export interface AssignmentChange {
+  id: string;
+  at: string;
+  caseId: string;
+  by: string;
+  assignedFrom: string;
+  assignedTo: string;
+  backupFrom: string;
+  backupTo: string;
+}
+
 /** Approval state of the "Active employer" rule (R10), for this browser session. */
 export interface RuleState {
   status: 'Pending Director approval' | 'Approved';

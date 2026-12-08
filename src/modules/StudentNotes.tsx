@@ -29,7 +29,7 @@ export default function StudentNotes() {
               </div>
               <div className="kv">
                 <div><span>Case</span>{c.id}</div>
-                <div><span>Assigned advisor</span>{c.assignedAdvisor}</div>
+                <div><span>Assigned advisor</span>{clean(c.assignedAdvisor)}</div>
                 <div><span>Backup advisor</span>{clean(c.backupAdvisor)}</div>
                 <div><span>Notes</span>{c.notes.length}</div>
               </div>
@@ -103,7 +103,7 @@ export function AdvisingCaseView() {
   }, [c?.id, role.id, allowed]);
 
   if (!c) return <p>Case not found. <Link to="/notes">Back to Student Notes</Link></p>;
-  const isBackup = role.id === 'advisorBackup';
+  const isBackup = role.user === c.backupAdvisor;
 
   return (
     <>
@@ -125,7 +125,7 @@ export function AdvisingCaseView() {
               description="Record-level access: assigned or backup advisor only.">
               <div className="card" style={{ background: '#F5F7FA', border: 0 }}>
                 <dl className="fields stacked">
-                  <dt>Assigned advisor</dt><dd>{c.assignedAdvisor}<span className="muted small" style={{ display: 'block', fontWeight: 400 }}>{c.assignedAdvisorEmail}</span></dd>
+                  <dt>Assigned advisor</dt><dd>{clean(c.assignedAdvisor)}<span className="muted small" style={{ display: 'block', fontWeight: 400 }}>{c.assignedAdvisorEmail}</span></dd>
                   <dt>Backup advisor</dt><dd>{clean(c.backupAdvisor)}</dd>
                 </dl>
               </div>
@@ -156,7 +156,7 @@ export function AdvisingCaseView() {
                     <p>{n.body}</p>
                     {n.followUp && (<><span className="side-label">Follow-up</span><p>{n.followUp}</p></>)}
                     <span style={{ color: 'var(--teal)', fontSize: 12, fontWeight: 500 }}>
-                      Private to {c.assignedAdvisor} and backup advisor | Do not share
+                      Private to {clean(c.assignedAdvisor)} and backup advisor | Do not share
                     </span>
                   </div>
                 </div>

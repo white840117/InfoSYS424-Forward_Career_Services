@@ -8,7 +8,7 @@ import advisingData from './data/advising.json';
 import mergeData from './data/mergeReviews.json';
 import { SETTINGS_FIXED } from './access';
 import type {
-  AdvisingCase, Activity, Employer, MergeReview, NoteAccessEntry, Role, RoleId, RuleState, Task,
+  AdvisingCase, Activity, AssignmentChange, Employer, MergeReview, NoteAccessEntry, Role, RoleId, RuleState, Task,
 } from './types';
 
 export const ROLES = rolesData as Role[];
@@ -49,6 +49,9 @@ interface Store {
   toggleTask: (id: string) => void;
   advisingCases: AdvisingCase[];
   toggleFollowUp: (caseId: string, fuId: string) => void;
+  /** Director sets a case's assigned and backup advisor (session only). */
+  assignAdvisors: (caseId: string, assigned: string, backup: string) => void;
+  assignmentLog: AssignmentChange[];
   mergeReviews: MergeReview[];
   flagDuplicate: (a: string, b: string, note: string) => void;
   decideMerge: (id: string, approve: boolean) => void;
@@ -86,6 +89,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settingsRoles, setSettingsRoles] = useState<RoleId[]>(SETTINGS_FIXED);
   const [rule, setRule] = useState<RuleState>({ status: 'Pending Director approval' });
   const [noteLog, setNoteLog] = useState<NoteAccessEntry[]>([]);
+  const [assignmentLog, setAssignmentLog] = useState<AssignmentChange[]>([]);
   const [showNotes, setShowNotes] = useState(false);
 
   const value = useMemo<Store>(() => {
@@ -110,6 +114,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...c,
           followUps: c.followUps.map((f) => f.id === fuId ? { ...f, status: f.status === 'Open' ? 'Done' : 'Open' } : f),
         })),
+      assignAdvisors: (caseId, assigned, backup) => {
+        const c = advisingCases.find((x) => x.id === caseId);
+        if (!c || assigned === backup || (assigned === c.assignedAdvisor && backup === c.backupAdvisor)) return;
+        // Only the starting assigned advisor's email is known; no email is invented for others.
+        const orig = (advisingData as AdvisingCase[]).find((x) => x.id === caseId);
+        const email = orig && assigned === orig.assignedAdvisor ? orig.assignedAdvisorEmail : '';
+        setAdvising((list) => list.map((x) => x.id !== caseId ? x
+          : { ...x, assignedAdvisor: assigned, assignedAdvisorEmail: email, backupAdvisor: backup }));
+        setAssignmentLog((list) => [{
+          id: `as-${Date.now()}-${list.length}`, at: nowLabel(), caseId, by: role.user,
+          assignedFrom: c.assignedAdvisor, assignedTo: assigned, backupFrom: c.backupAdvisor, backupTo: backup,
+        }, ...list]);
+      },
+      assignmentLog,
       mergeReviews,
       flagDuplicate: (a, b, note) =>
         setMerge((list) => [
@@ -189,7 +207,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       showNotes,
       setShowNotes,
     };
-  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, showNotes]);
+  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, assignmentLog, showNotes]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -98,7 +98,6 @@ export default function Workflows() {
   const clean = useClean();
   const a = activityAccess(role.id);
   const empName = (id?: string) => employers.find((e) => e.id === id)?.name;
-  const isBackup = role.id === 'advisorBackup';
 
   return (
     <>
@@ -129,7 +128,7 @@ export default function Workflows() {
               <span className="muted small">Advising case: <Link to={`/notes/${c.id}`}>{c.id} · {c.student}</Link></span>
               {c.followUps.map((f) => (
                 <TaskView key={f.id} task={f} onToggle={() => toggleFollowUp(c.id, f.id)}
-                  recipients={reminderRecipients(c)} label={isBackup ? 'Backup advisor' : undefined} />
+                  recipients={reminderRecipients(c)} label={role.user === c.backupAdvisor ? 'Backup advisor' : undefined} />
               ))}
             </div>
           ) : (

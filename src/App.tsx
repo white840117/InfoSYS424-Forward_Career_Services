@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import type { ModuleId } from './access';
 import { HomeRedirect, ModuleGate, SettingsGate, Shell } from './components/Shell';
+import Assignments from './modules/Assignments';
 import Import from './modules/Import';
 import Contacts from './modules/Contacts';
 import Dashboard from './modules/Dashboard';
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/notes/:id" element={gate('notes', <AdvisingCaseView />)} />
         <Route path="/duplicates" element={gate('duplicates', <Duplicates />)} />
         <Route path="/workflows" element={gate('workflows', <Workflows />)} />
+        <Route path="/assignments" element={gate('assignments', <Assignments />)} />
         <Route path="/reports" element={gate('reports', <Reports />)} />
         <Route path="/import" element={<Navigate to="/settings/import" replace />} />
         <Route

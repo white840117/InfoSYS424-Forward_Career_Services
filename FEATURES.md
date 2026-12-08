@@ -142,3 +142,4 @@ Unchanged: Active employers 4 of 5, advising totals, BrightPath.
 ### After M4: clean CRM view
 
 - The "Show feature IDs" switch is now **Show project notes**, off on every page load. Off (default) is a clean CRM view: no feature IDs, category badges, feature descriptions, sample tags, project pages (About this mock-up, Requirements trace, readiness card) or session/sample wording. On shows everything as before.
+- **Advisor assignment** (Director only, new sidebar page): set or change each advising case's assigned and backup advisor, with an assignment history (session only). Student name only, no notes. Case access, reminders and the note access log follow the current assignment. Access matrix gains an "Advisor assignment" row; the Director still has no access to advising cases and notes. Trace entry A2.

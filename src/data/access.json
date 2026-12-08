@@ -71,6 +71,17 @@
       }
     },
     {
+      "record": "Advisor assignment",
+      "cells": {
+        "staff": "None",
+        "manager": "None",
+        "advisor": "None",
+        "director": "Assign or change advisor and backup",
+        "it": "None",
+        "admin": "None"
+      }
+    },
+    {
       "record": "Engagement reports",
       "cells": {
         "staff": "Aggregate",

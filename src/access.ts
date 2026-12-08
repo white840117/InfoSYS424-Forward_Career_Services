@@ -1,6 +1,9 @@
 // Access rules from README Section 4, plus the two demo roles added after team
 // feedback (University IT, Administrator). All UI permission checks go through here.
-import type { AdvisingCase, RoleId } from './types';
+import rolesData from './data/roles.json';
+import type { AdvisingCase, Role, RoleId } from './types';
+
+const userOf = (r: RoleId) => (rolesData as Role[]).find((x) => x.id === r)?.user;
 
 const isAdvisor = (r: RoleId) =>
   r === 'advisorAssigned' || r === 'advisorBackup' || r === 'advisorOther';
@@ -25,9 +28,15 @@ export function mergeAccess(r: RoleId): 'create' | 'decide' | 'view' | 'none' {
   return 'none';
 }
 
-/** Advising cases and notes: assigned or backup advisor only */
+/** Advising cases and notes: only the case's current assigned or backup advisor (follows Advisor assignment). */
 export function canOpenAdvisingCase(r: RoleId, c: AdvisingCase): boolean {
-  return c.accessRoles.includes(r);
+  const u = userOf(r);
+  return isAdvisor(r) && !!u && (u === c.assignedAdvisor || u === c.backupAdvisor);
+}
+
+/** Advisor assignment: only the Director sets or changes a case's assigned and backup advisor. No note access. */
+export function assignmentAccess(r: RoleId): boolean {
+  return r === 'director';
 }
 
 /** Engagement reports */
@@ -57,7 +66,7 @@ export function importAccess(r: RoleId): 'run' | 'review' | 'none' {
 // ---------- Navigation by role ----------
 
 export type ModuleId =
-  | 'dashboard' | 'employers' | 'events' | 'notes' | 'duplicates' | 'workflows' | 'reports' | 'settings';
+  | 'dashboard' | 'employers' | 'events' | 'notes' | 'duplicates' | 'workflows' | 'assignments' | 'reports' | 'settings';
 
 export const MODULES: Record<ModuleId, { to: string; label: string }> = {
   dashboard: { to: '/dashboard', label: 'Director dashboard' },
@@ -66,12 +75,13 @@ export const MODULES: Record<ModuleId, { to: string; label: string }> = {
   notes: { to: '/notes', label: 'Student Notes' },
   duplicates: { to: '/duplicates', label: 'Duplicate review' },
   workflows: { to: '/workflows', label: 'Tasks and follow-ups' },
+  assignments: { to: '/assignments', label: 'Advisor assignment' },
   reports: { to: '/reports', label: 'Engagement report' },
   settings: { to: '/settings', label: 'Settings' },
 };
 
 /** One fixed sidebar order for every role. Each role only hides what it cannot open. */
-const NAV_ORDER: ModuleId[] = ['dashboard', 'employers', 'events', 'notes', 'duplicates', 'workflows', 'reports'];
+const NAV_ORDER: ModuleId[] = ['dashboard', 'employers', 'events', 'notes', 'duplicates', 'workflows', 'assignments', 'reports'];
 
 const ADVISOR_NAV: ModuleId[] = ['notes', 'workflows', 'employers', 'events', 'reports'];
 const ALLOWED: Record<RoleId, ModuleId[]> = {
@@ -80,9 +90,9 @@ const ALLOWED: Record<RoleId, ModuleId[]> = {
   advisorAssigned: ADVISOR_NAV,
   advisorBackup: ADVISOR_NAV,
   advisorOther: ADVISOR_NAV,
-  director: ['dashboard', 'reports', 'employers', 'events', 'duplicates', 'workflows'],
+  director: ['dashboard', 'reports', 'employers', 'events', 'duplicates', 'workflows', 'assignments'],
   it: [],
-  admin: NAV_ORDER,
+  admin: NAV_ORDER.filter((m) => m !== 'assignments'),
 };
 
 /** Landing page after sign-in: each role's main module. */
