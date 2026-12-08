@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { importAccess, mergeAccess } from '../access';
-import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SAMPLE_LABEL, SampleTag } from '../components/ui';
+import { Feature, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SAMPLE_LABEL, SampleTag, useClean } from '../components/ui';
 import { useStore } from '../store';
 import type { MergeReview } from '../types';
 
 function FlagForm() {
-  const { employers, flagDuplicate } = useStore();
+  const { employers, flagDuplicate, showNotes } = useStore();
   const names = employers.flatMap((e) => [e.name, ...e.aliases]);
   const sampleNames = new Set(employers.filter((e) => e.sample).map((e) => e.name));
-  const opt = (n: string) => <option key={n} value={n}>{sampleNames.has(n) ? `${n} (${SAMPLE_LABEL})` : n}</option>;
+  const opt = (n: string) => <option key={n} value={n}>{showNotes && sampleNames.has(n) ? `${n} (${SAMPLE_LABEL})` : n}</option>;
   const [a, setA] = useState(names[0]);
   const [b, setB] = useState(names[1]);
   const [note, setNote] = useState('');
@@ -61,6 +61,7 @@ function MergeCard({ m }: { m: MergeReview }) {
 
 export default function Duplicates() {
   const { role, mergeReviews } = useStore();
+  const clean = useClean();
   const ma = mergeAccess(role.id);
   const open = mergeReviews.filter((m) => m.status === 'Pending manager decision');
 
@@ -80,7 +81,7 @@ export default function Duplicates() {
 
       <Feature id="R4" title="Merge review cases" category="Configuration"
         description="A basic name/contact match, or a staff flag, creates a merge review case routed to the Employer Relations Manager, who approves or rejects. Manager as decider is a team assumption (M2 Decision Log).">
-        {ma === 'view' && <ReadOnlyNote>Read-only: {role.label} can view merge reviews but does not decide them.</ReadOnlyNote>}
+        {ma === 'view' && <ReadOnlyNote>Read-only: {clean(role.label)} can view merge reviews but does not decide them.</ReadOnlyNote>}
         {ma === 'create' && <FlagForm />}
         {open.length === 0 ? (
           <p className="muted">No open merge reviews.{ma === 'create' ? ' Flag a possible duplicate above to start one.' : ''}</p>
@@ -102,8 +103,8 @@ export default function Duplicates() {
                 <tr key={m.id}>
                   <td>{m.id}{m.sample && <span className="sub"><SampleTag /></span>}</td>
                   <td>{m.recordA}<span className="sub">{m.recordB}</span></td>
-                  <td>{m.flaggedBy}<span className="sub">{m.flaggedAt}</span></td>
-                  <td>{m.decidedBy ?? <span className="muted">Not decided yet</span>}{m.decidedAt && <span className="sub">{m.decidedAt}</span>}</td>
+                  <td>{m.flaggedBy}<span className="sub">{clean(m.flaggedAt)}</span></td>
+                  <td>{m.decidedBy ?? <span className="muted">Not decided yet</span>}{m.decidedAt && <span className="sub">{clean(m.decidedAt)}</span>}</td>
                   <td><Pill value={m.status} />{m.outcome && <span className="sub">{m.status === 'Rejected' ? 'Reason: ' : ''}{m.outcome}</span>}</td>
                 </tr>
               ))}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { canOpenAdvisingCase } from '../access';
-import { Feature, IdRef, LockedPlaceholder, PageHead, Pill } from '../components/ui';
+import { Feature, IdRef, LockedPlaceholder, PageHead, Pill, useClean } from '../components/ui';
 import { formatDate, useStore } from '../store';
 import type { AdvisingCase } from '../types';
 import { reminderRecipients, TaskView } from './Workflows';
@@ -13,6 +13,7 @@ const today = () => {
 
 export default function StudentNotes() {
   const { role, advisingCases } = useStore();
+  const clean = useClean();
   return (
     <>
       <PageHead eyebrow="Advising" title="Student Notes"
@@ -29,7 +30,7 @@ export default function StudentNotes() {
               <div className="kv">
                 <div><span>Case</span>{c.id}</div>
                 <div><span>Assigned advisor</span>{c.assignedAdvisor}</div>
-                <div><span>Backup advisor</span>{c.backupAdvisor}</div>
+                <div><span>Backup advisor</span>{clean(c.backupAdvisor)}</div>
                 <div><span>Notes</span>{c.notes.length}</div>
               </div>
             </article>
@@ -44,7 +45,7 @@ export default function StudentNotes() {
 }
 
 function AddNoteForm({ c, onDone }: { c: AdvisingCase; onDone: () => void }) {
-  const { addNote } = useStore();
+  const { addNote, showNotes } = useStore();
   const [date, setDate] = useState(today);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -78,7 +79,7 @@ function AddNoteForm({ c, onDone }: { c: AdvisingCase; onDone: () => void }) {
         <button className="btn" type="submit" disabled={!ok}>Save note</button>
         <button className="btn secondary" type="button" onClick={onDone}>Cancel</button>
       </div>
-      <span className="muted small">Saved only for this browser session. A follow-up with text is also added to the case follow-ups<IdRef ids="R9" />.</span>
+      <span className="muted small">{showNotes && 'Saved only for this browser session. '}A follow-up with text is also added to the case follow-ups<IdRef ids="R9" />.</span>
     </form>
   );
 }
@@ -86,6 +87,7 @@ function AddNoteForm({ c, onDone }: { c: AdvisingCase; onDone: () => void }) {
 export function AdvisingCaseView() {
   const { id } = useParams();
   const { role, advisingCases, toggleFollowUp, noteLog, logNoteAccess } = useStore();
+  const clean = useClean();
   const [adding, setAdding] = useState(false);
   const c = advisingCases.find((x) => x.id === id);
   const allowed = !!c && canOpenAdvisingCase(role.id, c);
@@ -124,7 +126,7 @@ export function AdvisingCaseView() {
               <div className="card" style={{ background: '#F5F7FA', border: 0 }}>
                 <dl className="fields stacked">
                   <dt>Assigned advisor</dt><dd>{c.assignedAdvisor}<span className="muted small" style={{ display: 'block', fontWeight: 400 }}>{c.assignedAdvisorEmail}</span></dd>
-                  <dt>Backup advisor</dt><dd>{c.backupAdvisor}</dd>
+                  <dt>Backup advisor</dt><dd>{clean(c.backupAdvisor)}</dd>
                 </dl>
               </div>
               <div className="stack" style={{ gap: 8 }}>
@@ -142,7 +144,7 @@ export function AdvisingCaseView() {
               </div>
               <div className="private-head">
                 <div className="t-meta">Advisor only</div>
-                <div style={{ fontWeight: 500 }}>{role.user} · {isBackup ? 'Backup advisor' : 'Assigned advisor'}</div>
+                <div style={{ fontWeight: 500 }}>{clean(role.user)} · {isBackup ? 'Backup advisor' : 'Assigned advisor'}</div>
                 <div className="muted small">Visible only to the assigned or backup advisor.</div>
               </div>
               {adding && <AddNoteForm c={c} onDone={() => setAdding(false)} />}
@@ -173,8 +175,10 @@ export function AdvisingCaseView() {
 
 /** R14 log rows. Shared with Settings → Note access log. */
 export function AccessLogTable({ entries, showCase }: { entries: { id: string; caseId: string; who: string; role: string; action: string; at: string }[]; showCase?: boolean }) {
+  const { showNotes } = useStore();
+  const clean = useClean();
   if (entries.length === 0) {
-    return <p className="muted">No access recorded yet in this session. Open an advising case as any role to add an entry.</p>;
+    return <p className="muted">{showNotes ? 'No access recorded yet in this session. Open an advising case as any role to add an entry.' : 'No access recorded yet.'}</p>;
   }
   return (
     <div className="table-wrap">
@@ -184,9 +188,9 @@ export function AccessLogTable({ entries, showCase }: { entries: { id: string; c
           {entries.map((e) => (
             <tr key={e.id}>
               {showCase && <td>{e.caseId}</td>}
-              <td>{e.who}<span className="sub">{e.role}</span></td>
+              <td>{clean(e.who)}<span className="sub">{clean(e.role)}</span></td>
               <td><Pill value={e.action === 'Blocked: no access' ? 'Blocked' : e.action} /></td>
-              <td>{e.at}</td>
+              <td>{clean(e.at)}</td>
             </tr>
           ))}
         </tbody>

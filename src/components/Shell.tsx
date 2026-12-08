@@ -3,32 +3,38 @@ import { Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { importAccess, landingFor, MODULES, navFor, type ModuleId } from '../access';
 import { ROLES, useStore } from '../store';
 import type { RoleId } from '../types';
-import { CategoryBadge, FeatureId } from './ui';
+import { CategoryBadge, FeatureId, useClean } from './ui';
 
-/** Presentation switch: feature IDs are hidden by default and kept in memory only. */
+/** "Show project notes": off by default (clean CRM view), kept in memory only. */
 export function IdSwitch() {
-  const { showIds, setShowIds } = useStore();
+  const { showNotes, setShowNotes } = useStore();
+  useEffect(() => {
+    document.title = showNotes
+      ? 'University CRM · Forward Career Services (prototype)'
+      : 'University CRM · Forward Career Services';
+  }, [showNotes]);
   return (
     <label className="id-switch">
-      <input type="checkbox" role="switch" aria-label="Show feature IDs" checked={showIds}
-        onChange={(e) => setShowIds(e.target.checked)} />
-      <span>Show feature IDs</span>
+      <input type="checkbox" role="switch" aria-label="Show project notes" checked={showNotes}
+        onChange={(e) => setShowNotes(e.target.checked)} />
+      <span>Show project notes</span>
     </label>
   );
 }
 
 export function RoleSwitcher() {
-  const { role, setRole } = useStore();
+  const { role, setRole, showNotes } = useStore();
+  const clean = useClean();
   const navigate = useNavigate();
   return (
     <div className="role-switcher">
       <label htmlFor="role-select">
-        Simulated university sign-in <FeatureId id="R8" onDark />
+        {showNotes ? 'Simulated university sign-in' : 'Signed in as'} <FeatureId id="R8" onDark />
       </label>
       <div className="role-row">
         <select id="role-select" value={role.id} onChange={(e) => { setRole(e.target.value as RoleId); navigate('/'); }}>
           {ROLES.map((r) => (
-            <option key={r.id} value={r.id}>{r.label}: {r.user}</option>
+            <option key={r.id} value={r.id}>{clean(r.label)}: {clean(r.user)}</option>
           ))}
         </select>
         <SettingsInfo />
@@ -40,7 +46,7 @@ export function RoleSwitcher() {
 
 /** ⓘ button explaining how to reach Settings. Opens on click or keyboard focus; closes on Esc or outside click. */
 function SettingsInfo() {
-  const { setRole, showIds } = useStore();
+  const { setRole, showNotes } = useStore();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
@@ -93,15 +99,15 @@ function SettingsInfo() {
       {open && (
         <div id="settings-info" className="info-pop" role="dialog" aria-label="How to see Settings" style={{ top: pos.top, left: pos.left }}>
           <p>
-            {showIds
-              ? 'Settings (About this mock-up, Roles and access, Import preview R7 and R13, Business rules R10, Integrations R11, Note access log R14, Requirements trace)'
-              : 'Settings (About this mock-up, Roles and access, Import preview, Business rules, Integrations, Note access log, Requirements trace)'}
-            {' '}is visible to the University IT and Administrator demo roles. Switch to Administrator to see it.
+            {showNotes
+              ? 'Settings (About this mock-up, Roles and access, Import preview R7 and R13, Business rules R10, Integrations R11, Note access log R14, Requirements trace) is visible to the University IT and Administrator demo roles.'
+              : 'Settings (Roles and access, Settings access, Import preview, Business rules, Integrations, Note access log) is visible to University IT and Administrator.'}
+            {' '}Switch to Administrator to see it.
           </p>
           <button
             type="button"
             className="btn"
-            onClick={() => { setRole('admin'); setOpen(false); navigate('/settings/about'); }}
+            onClick={() => { setRole('admin'); setOpen(false); navigate(showNotes ? '/settings/about' : '/settings/access'); }}
           >
             Switch to Administrator
           </button>
@@ -113,6 +119,7 @@ function SettingsInfo() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { role, settingsRoles } = useStore();
+  const clean = useClean();
   const nav = navFor(role.id, settingsRoles);
   const [navOpen, setNavOpen] = useState(false);
   const loc = useLocation();
@@ -138,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <RoleSwitcher />
           <IdSwitch />
           <div className="signed-in">
-            Signed in as <strong>{role.user}</strong> · {role.label}
+            Signed in as <strong>{clean(role.user)}</strong> · {clean(role.label)}
           </div>
         </div>
       </header>
@@ -170,12 +177,13 @@ export function HomeRedirect() {
 /** Blocks a module that is not in the role's sidebar (e.g. opened by URL). */
 export function ModuleGate({ module, children }: { module: ModuleId; children: ReactNode }) {
   const { role, settingsRoles } = useStore();
+  const clean = useClean();
   if (navFor(role.id, settingsRoles).includes(module)) return <>{children}</>;
   return (
     <div className="locked" role="note">
       <div>
         <strong>Hidden: your role has no access to {MODULES[module].label}.</strong>
-        <div className="muted small">{role.label} does not have this module in the navigation. Switch role in the top bar to view it.</div>
+        <div className="muted small">{clean(role.label)} does not have this module in the navigation. Switch role in the top bar to view it.</div>
       </div>
     </div>
   );

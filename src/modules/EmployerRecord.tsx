@@ -1,13 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { activityAccess, employerAccess } from '../access';
-import { Feature, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
+import { Feature, Pill, ReadOnlyNote, SampleTag, useClean } from '../components/ui';
 import picklists from '../data/picklists.json';
 import { ACTIVITIES, formatDate, useStore } from '../store';
 import { TaskItem } from './Workflows';
 
 export default function EmployerRecord() {
   const { id } = useParams();
-  const { role, employers, updateEmployer, tasks } = useStore();
+  const { role, employers, updateEmployer, tasks, showNotes } = useStore();
+  const clean = useClean();
   const e = employers.find((x) => x.id === id);
   if (!e) return <p>Employer not found. <Link to="/employers">Back to all employers</Link></p>;
 
@@ -38,12 +39,12 @@ export default function EmployerRecord() {
             <ReadOnlyNote>Summary view: Career Advisors see what happened and when, not the activity details.</ReadOnlyNote>
           )}
           {timeline.length === 0 && myTasks.length === 0 ? (
-            <p className="muted">No activities recorded for this employer in the sample data.</p>
+            <p className="muted">No activities recorded for this employer{showNotes ? ' in the sample data' : ''}.</p>
           ) : (
             <ol className="timeline">
               {myTasks.map((t) => (
                 <li key={t.id}>
-                  <span className="t-meta">Task · {t.status === 'Open' ? `Due ${t.due}` : 'Done'}</span>
+                  <span className="t-meta">Task · {t.status === 'Open' ? `Due ${clean(t.due)}` : 'Done'}</span>
                   <span className="t-title">{t.title}{t.sample && <SampleTag />}</span>
                   {act !== 'summary' && <span className="muted small">Assigned to {t.assignedTo} · see Follow-up task</span>}
                 </li>
@@ -69,7 +70,7 @@ export default function EmployerRecord() {
         <div className="stack">
           <Feature id="R1" title="Employer record" category="Configuration"
             description="Relationship status and Recruiting stage are separate picklists with controlled values.">
-            {!canEdit && <ReadOnlyNote>Read-only for {role.label}.</ReadOnlyNote>}
+            {!canEdit && <ReadOnlyNote>Read-only for {clean(role.label)}.</ReadOnlyNote>}
             <dl className="fields">
               <dt>Account name</dt><dd>{e.name}</dd>
               {e.recordNote && <><dt>Record note</dt><dd>{e.recordNote}</dd></>}

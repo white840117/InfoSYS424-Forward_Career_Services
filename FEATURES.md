@@ -82,7 +82,7 @@ Built from `M4_UPDATE_SPEC.md`. README Section 2, rule 6 was relaxed for the mer
 | Change | Category | Trace | Where |
 |---|---|---|---|
 | Two sample employers (team-created): **Northstar Bank N.A.** (Lisa Kim, owner Employer-relations staff member, Active, Event partner; likely duplicate of Northstar Bank) and **Acme Logistics LLC** (Daniel Ortiz, owner Priya Shah, Active, Recruiting; a different organization from Acme Analytics Inc.). No timeline activity. Hidden from Import preview, which shows only records that came from spreadsheet rows | Configuration (part of R1) | Req #2; Sprint 2 Review | Employers; Employer record; Director dashboard |
-| **MR-0003** (pending): Northstar Bank / Northstar Bank N.A., flagged by the system on a name and contact match. The Manager can approve or reject it (session only, like other merges) | Configuration (workflow, R4) | Req #2; Sprint 2 Review | Duplicate review |
+| **MR-0003** (pending): Northstar Bank / Northstar Bank N.A., flagged by the system on a name and contact match. The Manager can approve or reject it. Approving merges the records: Northstar Bank keeps its owner, status and stage, gains "Northstar Bank N.A." as an alias and any contact it does not already have (Lisa Kim stays once), and Northstar Bank N.A. leaves the employer list. Session only, like other merges | Configuration (workflow, R4) | Req #2; Sprint 2 Review | Duplicate review |
 | **MR-0004** (rejected): Acme Analytics Inc. / Acme Logistics LLC, decided by Priya Shah. Merge history shows the reason: different organizations (different contact and email domain) | Configuration (change history, R5) | Req #2; Sprint 2 Review | Duplicate review → Merge history |
 | Advising follow-ups show who gets the reminder: the assigned and the backup advisor. The backup advisor sees Jordan Lee's follow-up labeled "Backup advisor". It stays assigned to Amanda Brooks (no automatic reassignment). Other roles still see a locked placeholder | Configuration (workflow, R9). Team assumption | Req #11; Sprint 2 Review | Tasks and follow-ups; Student Notes → Jordan Lee |
 | Manager team task list: the Employer Relations Manager sees every employer task across staff with owner, due date, status and reminder, and a filter by owner. Employer tasks only, no advising follow-ups. The sample has one task, so the filter lists one owner | Configuration (workflow, R9) | Req #11; Sprint 2 Review | Tasks and follow-ups (as Employer Relations Manager) |
@@ -138,3 +138,7 @@ Unchanged: Active employers 4 of 5, advising totals, BrightPath.
 | Change | Category | Trace | Where |
 |---|---|---|---|
 | Removed the 'candidate metrics, not confirmed by the Director' note; the team treats the metrics as confirmed. | (wording) | Team decision | Engagement report; Director dashboard |
+
+### After M4: clean CRM view
+
+- The "Show feature IDs" switch is now **Show project notes**, off on every page load. Off (default) is a clean CRM view: no feature IDs, category badges, feature descriptions, sample tags, project pages (About this mock-up, Requirements trace, readiness card) or session/sample wording. On shows everything as before.

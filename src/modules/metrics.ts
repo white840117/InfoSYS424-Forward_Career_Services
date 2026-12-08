@@ -67,7 +67,7 @@ export function ruleCheck(employers: Employer[], today = new Date()): RuleRow[] 
 
 
 /** Employer-side metrics (Sprint 2 Review). */
-export function employerTiles(employers: Employer[], tasks: Task[], today = new Date()): Tile[] {
+export function employerTiles(employers: Employer[], tasks: Task[], notes = true, today = new Date()): Tile[] {
   const active = employers.filter((e) => e.relationshipStatus === 'Active').length;
   const start = windowStart(today);
   const recent = ACTIVITIES.filter((a) => new Date(a.date + 'T12:00:00') >= start);
@@ -78,7 +78,7 @@ export function employerTiles(employers: Employer[], tasks: Task[], today = new 
   return [
     { label: 'Active employers', value: `${active} of ${employers.length}`, sub: 'Recorded Relationship status' },
     { label: 'Employer activities, last 12 months', value: String(recent.length), sub: typeText || 'None logged' },
-    { label: 'Open employer tasks', value: String(openTasks), sub: 'Due dates in the sample are placeholders' },
+    { label: 'Open employer tasks', value: String(openTasks), sub: notes ? 'Due dates in the sample are placeholders' : '' },
   ];
 }
 

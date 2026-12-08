@@ -2,17 +2,41 @@ import type { ReactNode } from 'react';
 import { useStore } from '../store';
 import type { Category } from '../types';
 
-/** Feature ID tag (R1 to R14, A1). Shown only while "Show feature IDs" is on. */
+/**
+ * Project-note markers inside data values, e.g. "(sample)", "(sample date)", "(demo role)",
+ * "(this session)", "(Sprint 1 proposal)". Hidden in the clean CRM view; the data itself is unchanged.
+ */
+const NOTE_SUFFIX = /\s*\((?:sample(?: date)?|demo(?: role)?|this session|sprint \d+ proposal|simulated[^)]*)\)/gi;
+
+/** Display text for the clean CRM view: drops project-note markers; a value that is only a project date becomes "—". */
+export function cleanText(text: string) {
+  const s = text.replace(NOTE_SUFFIX, '').trim();
+  return /^(?:sprint \d+|sample date)$/i.test(s) ? '—' : s;
+}
+
+/** Returns a function that shows a data value as is with project notes on, or cleaned with them off. */
+export function useClean() {
+  const { showNotes } = useStore();
+  return (text: string) => (showNotes ? text : cleanText(text));
+}
+
+/** Renders its content only while "Show project notes" is on. */
+export function ProjectNote({ children }: { children: ReactNode }) {
+  const { showNotes } = useStore();
+  return showNotes ? <>{children}</> : null;
+}
+
+/** Feature ID tag (R1 to R14, A1). Shown only while "Show project notes" is on. */
 export function FeatureId({ id, onDark }: { id: string; onDark?: boolean }) {
-  const { showIds } = useStore();
-  if (!showIds) return null;
+  const { showNotes } = useStore();
+  if (!showNotes) return null;
   return <span className={`feature-id${onDark ? ' on-dark' : ''}`}>{id}</span>;
 }
 
 /** Inline ID reference in body text, e.g. " (R3)". Renders nothing while IDs are hidden. */
 export function IdRef({ ids }: { ids: string }) {
-  const { showIds } = useStore();
-  return showIds ? <> ({ids})</> : null;
+  const { showNotes } = useStore();
+  return showNotes ? <> ({ids})</> : null;
 }
 
 /** Removes ID references such as " (R12)" or "(R14, " from a text label while IDs are hidden. */
@@ -29,6 +53,8 @@ const BADGE_HELP: Record<Category, string> = {
 };
 
 export function CategoryBadge({ category }: { category: Category }) {
+  const { showNotes } = useStore();
+  if (!showNotes) return null;
   return (
     <span className={`badge badge-${category.toLowerCase()}`} title={BADGE_HELP[category]}>
       {category}
@@ -47,16 +73,19 @@ export function Feature({
   children: ReactNode;
   actions?: ReactNode;
 }) {
+  const { showNotes } = useStore();
   return (
     <section className="card feature" aria-labelledby={`f-${id}-${title}`}>
       <header className="feature-head">
         <div>
-          <div className="feature-meta">
-            <CategoryBadge category={category} />
-            <FeatureId id={id} />
-          </div>
+          {showNotes && (
+            <div className="feature-meta">
+              <CategoryBadge category={category} />
+              <FeatureId id={id} />
+            </div>
+          )}
           <h2 id={`f-${id}-${title}`}>{title}</h2>
-          {description && <p className="muted">{description}</p>}
+          {showNotes && description && <p className="muted">{description}</p>}
         </div>
         {actions && <div className="feature-actions">{actions}</div>}
       </header>
@@ -69,6 +98,8 @@ export const SAMPLE_LABEL = 'Sample (team-created)';
 
 /** Label for records the team added for the M4 merge review examples. */
 export function SampleTag() {
+  const { showNotes } = useStore();
+  if (!showNotes) return null;
   return <span className="sample-tag">{SAMPLE_LABEL}</span>;
 }
 
@@ -126,7 +157,7 @@ export function Tiles({ tiles }: { tiles: Tile[] }) {
         <div key={t.label} className="tile">
           <span className="tile-label">{t.label}</span>
           <span className="tile-value">{t.value}</span>
-          <span className="tile-sub">{t.sub}</span>
+          {t.sub && <span className="tile-sub">{t.sub}</span>}
         </div>
       ))}
     </div>

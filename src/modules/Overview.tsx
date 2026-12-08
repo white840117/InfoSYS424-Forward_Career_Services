@@ -25,7 +25,7 @@ const DEMO: { role: RoleId; to: string; step: string; proves: string; ids: strin
 ];
 
 export default function Overview() {
-  const { role, setRole, showIds } = useStore();
+  const { role, setRole, showNotes } = useStore();
   const navigate = useNavigate();
   const go = (r: RoleId, to: string) => { setRole(r); navigate(to); };
   return (
@@ -48,7 +48,7 @@ export default function Overview() {
             const r = ROLES.find((x) => x.id === d.role)!;
             return (
               <li key={i}>
-                <span className="who">{d.guardrail ? 'Guardrail' : `Step ${i + 1}`} · {r.label}{showIds && ` · ${d.ids}`}</span>
+                <span className="who">{d.guardrail ? 'Guardrail' : `Step ${i + 1}`} · {r.label}{showNotes && ` · ${d.ids}`}</span>
                 <strong>{d.step}</strong>
                 <span className="muted small">{d.proves}</span>
                 <button className="btn secondary" type="button" onClick={() => go(d.role, d.to)}>

@@ -38,7 +38,7 @@ export function EventsDirectory() {
 
 export function EventRecord() {
   const { id } = useParams();
-  const { role, employers } = useStore();
+  const { role, employers, showNotes } = useStore();
   const ev = EVENTS.find((x) => x.id === id);
   if (!ev) return <p>Event not found. <Link to="/events">Back to events</Link></p>;
   const emp = employers.find((e) => e.id === ev.employerId);
@@ -54,7 +54,7 @@ export function EventRecord() {
       <Feature id="R2" title={ev.title} category="Configuration" description="Employer event activity · related activity record">
         {summary && <ReadOnlyNote>Summary view: Career Advisors see the event and participation, not the contact details.</ReadOnlyNote>}
         <dl className="fields card" style={{ background: '#F5F8F7', border: 0 }}>
-          {ev.sample && <><dt>Record</dt><dd><SampleTag /></dd></>}
+          {showNotes && ev.sample && <><dt>Record</dt><dd><SampleTag /></dd></>}
           <dt>Employer</dt><dd>{emp ? <Link to={`/employers/${emp.id}`}>{emp.name}</Link> : ev.employerId}</dd>
           <dt>Date</dt><dd>{formatDate(ev.date)}</dd>
           <dt>Participation</dt><dd>{d.participation}</dd>
@@ -62,7 +62,7 @@ export function EventRecord() {
         </dl>
         <div className="source-box">
           <strong>Source: {d.source}</strong>
-          <span className="muted small">Last imported: {d.lastImported} (sample)</span>
+          <span className="muted small">Last imported: {d.lastImported}{showNotes && ' (sample)'}</span>
           <span>Imported source record. Maintain participation in the event platform. The connection is not built yet; see Settings → Integrations.</span>
         </div>
       </Feature>

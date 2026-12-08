@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { dashboardAccess, reportAccess } from '../access';
-import { Feature, PageHead, Pill, Tiles } from '../components/ui';
+import { Feature, PageHead, Pill, Tiles, useClean } from '../components/ui';
 import { useStore } from '../store';
 import { employerTiles } from './metrics';
 
 export default function Reports() {
-  const { role, employers, tasks } = useStore();
+  const { role, employers, tasks, showNotes } = useStore();
+  const clean = useClean();
   const deid = reportAccess(role.id) === 'deidentified';
 
   return (
@@ -18,10 +19,10 @@ export default function Reports() {
         <div className="note-info">
           {deid
             ? 'You are viewing as Director: aggregate, de-identified counts only. Advising data appears only as totals, never by student.'
-            : `You are viewing as ${role.label}: aggregate counts only.`}
+            : `You are viewing as ${clean(role.label)}: aggregate counts only.`}
         </div>
-        <Tiles tiles={employerTiles(employers, tasks)} />
-        <p className="note-assume">Counts come from the sample data only.</p>
+        <Tiles tiles={employerTiles(employers, tasks, showNotes)} />
+        {showNotes && <p className="note-assume">Counts come from the sample data only.</p>}
         {dashboardAccess(role.id) !== 'none' && (
           <p className="small">Rule check, data-quality flags and advising totals: <Link to="/dashboard">Director dashboard</Link>.</p>
         )}

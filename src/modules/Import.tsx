@@ -1,5 +1,5 @@
 import { importAccess } from '../access';
-import { Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote } from '../components/ui';
+import { Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, useClean } from '../components/ui';
 import { useStore } from '../store';
 import employersData from '../data/employers.json';
 import mergeData from '../data/mergeReviews.json';
@@ -14,11 +14,12 @@ type Row = (typeof sheet.rows)[number];
 const cell = (r: Row, c: string) => (r as unknown as Record<string, string>)[c];
 
 export default function Import() {
-  const { role, showIds } = useStore();
+  const { role, showNotes } = useStore();
+  const clean = useClean();
   const access = importAccess(role.id);
   const head = (
     <PageHead eyebrow="Settings" title="Import preview"
-      sub="One-time import of the case packet spreadsheet into the University CRM." />
+      sub={showNotes ? 'One-time import of the case packet spreadsheet into the University CRM.' : 'One-time import of the employer spreadsheet into the University CRM.'} />
   );
   if (access === 'none') {
     return (
@@ -37,10 +38,10 @@ export default function Import() {
         description="Original rows on the left of the process, canonical employer records on the right. Duplicate rows are grouped and sent to merge review.">
         <ReadOnlyNote>
           {access === 'run'
-            ? `Your role: Run import. ${role.label} runs the one-time import (simulated: no import action in this mock-up).`
-            : `Your role: Review results. ${role.label}, as owner of employer data, reviews the imported records.`}
+            ? `Your role: Run import. ${clean(role.label)} runs the one-time import${showNotes ? ' (simulated: no import action in this mock-up)' : ''}.`
+            : `Your role: Review results. ${clean(role.label)}, as owner of employer data, reviews the imported records.`}
         </ReadOnlyNote>
-        <h3>1. Original spreadsheet rows (case packet)</h3>
+        <h3>1. Original spreadsheet rows{showNotes && ' (case packet)'}</h3>
         <div className="table-wrap">
           <table>
             <thead>
@@ -116,13 +117,13 @@ export default function Import() {
         <h3>1. Where each spreadsheet column lives after import</h3>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Spreadsheet column</th><th>In the University CRM</th>{showIds && <th>Feature</th>}</tr></thead>
+            <thead><tr><th>Spreadsheet column</th><th>In the University CRM</th>{showNotes && <th>Feature</th>}</tr></thead>
             <tbody>
               {COLUMN_MAP.map((c) => (
                 <tr key={c.column}>
                   <td className={c.column === 'Student Notes?' ? 'struck' : undefined}>{c.column}</td>
                   <td>{c.becomes}</td>
-                  {showIds && <td>{c.feature}</td>}
+                  {showNotes && <td>{c.feature}</td>}
                 </tr>
               ))}
             </tbody>
@@ -135,14 +136,14 @@ export default function Import() {
             <li key={c.step}>
               <span className="who">Step {i + 1} · {c.who}</span>
               <span>{c.step}</span>
-              <Pill value={i === 0 ? 'Done (sample)' : 'Pending'} />
+              <Pill value={i === 0 ? (showNotes ? 'Done (sample)' : 'Done') : 'Pending'} />
             </li>
           ))}
         </ol>
-        <p className="muted small">
+        {showNotes && <p className="muted small">
           Step 1 used the case packet sample: {sheet.rows.length} spreadsheet rows became {CANON.length} employer
           records after {IMPORT_MERGES.length} approved merges.
-        </p>
+        </p>}
 
         <h3>3. What staff stop doing</h3>
         <ul className="plain bullets">
@@ -150,10 +151,10 @@ export default function Import() {
           <li>Keeping relationship owners or status in separate lists. Each employer has one owner and two controlled fields<IdRef ids="R1" />.</li>
           <li>Combining spreadsheets by hand for leadership. The Director reads the dashboard and report<IdRef ids="R6, R12" />.</li>
         </ul>
-        <div className="note-assume">
+        {showNotes && <div className="note-assume">
           Team assumption: retiring the spreadsheet still needs agreement from the Employer Relations Manager and the
           Director, and no archive date has been set. Until step 4 happens, the spreadsheet remains a parallel record.
-        </div>
+        </div>}
       </Feature>
     </>
   );

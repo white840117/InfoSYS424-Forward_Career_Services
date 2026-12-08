@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { dashboardAccess } from '../access';
 import {
-  CategoryBadge, Feature, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag, Tiles,
+  CategoryBadge, Feature, IdRef, LockedPlaceholder, PageHead, Pill, ProjectNote, ReadOnlyNote, SampleTag, Tiles, useClean,
 } from '../components/ui';
 import features from '../data/features.json';
 import integrations from '../data/integrations.json';
@@ -56,11 +56,12 @@ function Readiness() {
 }
 
 export default function Dashboard() {
-  const { role, employers, tasks, mergeReviews, advisingCases, rule, approveRule } = useStore();
+  const { role, employers, tasks, mergeReviews, advisingCases, rule, approveRule, showNotes } = useStore();
+  const clean = useClean();
   const access = dashboardAccess(role.id);
   const head = (
     <PageHead eyebrow="Director" title="Director dashboard"
-      sub={`Engagement, rule status, data quality and readiness of the CRM recommendation. Aggregate and de-identified only. As of ${formatDate(new Date().toISOString().slice(0, 10))}.`} />
+      sub={`${showNotes ? 'Engagement, rule status, data quality and readiness of the CRM recommendation.' : 'Engagement, rule status and data quality.'} Aggregate and de-identified only. As of ${formatDate(new Date().toISOString().slice(0, 10))}.`} />
   );
   if (access === 'none') {
     return <>{head}<LockedPlaceholder what="the Director dashboard" /></>;
@@ -76,7 +77,7 @@ export default function Dashboard() {
 
       <Feature id="R12" title="Engagement at a glance" category="Configuration"
         description="Built from employer records, activities and tasks already in the CRM.">
-        <Tiles tiles={employerTiles(employers, tasks)} />
+        <Tiles tiles={employerTiles(employers, tasks, showNotes)} />
       </Feature>
 
       <Feature id="R10" title="Active employer rule check" category="Customization"
@@ -86,9 +87,9 @@ export default function Dashboard() {
           : undefined}>
         <blockquote className="rule-text">{rules.text}</blockquote>
         <div className="btn-row" style={{ alignItems: 'center' }}>
-          <span className="muted small">Version 1 (Sprint 1 proposal) ·</span>
+          <span className="muted small">{showNotes && rule.status !== 'Approved' ? 'Version 1 (Sprint 1 proposal)' : 'Version 1'} ·</span>
           <Pill value={rule.status} />
-          {rule.approvedBy && <span className="muted small">by {rule.approvedBy}, {rule.approvedAt}</span>}
+          {rule.approvedBy && <span className="muted small">by {rule.approvedBy}, {clean(rule.approvedAt ?? '')}</span>}
         </div>
         <div className="table-wrap">
           <table>
@@ -108,7 +109,9 @@ export default function Dashboard() {
             </tbody>
           </table>
         </div>
-        <p className="muted small">Approval lasts for this browser session. It does not change recorded statuses: staff update them until the rule can be applied automatically.</p>
+        <p className="muted small">{showNotes
+          ? 'Approval lasts for this browser session. It does not change recorded statuses: staff update them until the rule can be applied automatically.'
+          : 'Approval does not change recorded statuses: staff update them.'}</p>
       </Feature>
 
       <Feature id="R12" title="Data-quality flags" category="Configuration"
@@ -133,7 +136,7 @@ export default function Dashboard() {
         <p className="muted small">Advising data appears only as totals. No student name or note is shown here. Connection status: <Link to="/reports">Engagement report → Report data sources</Link>.</p>
       </Feature>
 
-      <Readiness />
+      <ProjectNote><Readiness /></ProjectNote>
     </>
   );
 }

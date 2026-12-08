@@ -61,9 +61,9 @@ interface Store {
   /** R14: who opened, or was blocked from, an advising case. No note content is stored. */
   noteLog: NoteAccessEntry[];
   logNoteAccess: (caseId: string, action: NoteAccessEntry['action']) => void;
-  /** Presentation switch: show feature IDs (R1 to R14, A1). Memory only, off on every page load. */
-  showIds: boolean;
-  setShowIds: (on: boolean) => void;
+  /** "Show project notes": feature IDs, badges, descriptions, sample tags and project pages. Memory only, off on every page load (clean CRM view). */
+  showNotes: boolean;
+  setShowNotes: (on: boolean) => void;
 }
 
 export interface NewNote {
@@ -86,7 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settingsRoles, setSettingsRoles] = useState<RoleId[]>(SETTINGS_FIXED);
   const [rule, setRule] = useState<RuleState>({ status: 'Pending Director approval' });
   const [noteLog, setNoteLog] = useState<NoteAccessEntry[]>([]);
-  const [showIds, setShowIds] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
 
   const value = useMemo<Store>(() => {
     const role = ROLES.find((r) => r.id === roleId) ?? ROLES[0];
@@ -125,16 +125,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           },
           ...list,
         ]),
-      decideMerge: (id, approve) =>
+      decideMerge: (id, approve) => {
+        const c = mergeReviews.find((m) => m.id === id);
+        if (!c) return;
+        let outcome = 'Rejected: records stay separate';
+        if (approve) {
+          // Surviving record = recordA, merged record = recordB, each matched by name or alias.
+          const find = (n: string) => employers.find((e) =>
+            [e.name, ...e.aliases].some((v) => v.trim().toLowerCase() === n.trim().toLowerCase()));
+          const keep = find(c.recordA);
+          const gone = find(c.recordB);
+          if (keep && gone && keep.id !== gone.id) {
+            setEmployers((list) => list.filter((e) => e.id !== gone.id).map((e) => e.id !== keep.id ? e : {
+              ...e,
+              aliases: [...new Set([...e.aliases, gone.name, ...gone.aliases])].filter((a) => a !== e.name),
+              contacts: [...e.contacts, ...gone.contacts.filter((g) => !e.contacts.some((k) => k.name === g.name))],
+            }));
+            setTasks((list) => list.map((t) => (t.employerId === gone.id ? { ...t, employerId: keep.id } : t)));
+            outcome = `Merged into ${keep.name}; ${gone.name} kept as an alias`;
+          } else if (keep && gone) {
+            outcome = `Approved: ${c.recordA} and ${c.recordB} are already one record`;
+          } else {
+            outcome = 'Approved: no matching employer records to merge';
+          }
+        }
         setMerge((list) => list.map((m) => m.id !== id ? m : {
           ...m,
           status: approve ? 'Approved' : 'Rejected',
           decidedBy: role.user,
           decidedAt: nowLabel(),
-          outcome: approve
-            ? `Approved for merge (simulated: records are not changed in this mock-up)`
-            : 'Rejected: records stay separate',
-        })),
+          outcome,
+        }));
+      },
       addNote: (caseId, n) => {
         log(caseId, 'Added note');
         setAdvising((list) => list.map((c) => {
@@ -164,10 +186,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       approveRule: () => setRule({ status: 'Approved', approvedBy: role.user, approvedAt: nowLabel() }),
       noteLog,
       logNoteAccess: log,
-      showIds,
-      setShowIds,
+      showNotes,
+      setShowNotes,
     };
-  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, showIds]);
+  }, [roleId, employers, tasks, advisingCases, mergeReviews, settingsRoles, rule, noteLog, showNotes]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

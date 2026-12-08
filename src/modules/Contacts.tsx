@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { dashboardAccess, employerAccess } from '../access';
-import { Feature, PageHead, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
+import { Feature, PageHead, Pill, ReadOnlyNote, SampleTag, useClean } from '../components/ui';
 import { ACTIVITIES, formatDate, useStore } from '../store';
 
 export function lastActivity(employerId: string) {
@@ -9,7 +9,8 @@ export function lastActivity(employerId: string) {
 }
 
 export default function Contacts() {
-  const { role, employers, rule } = useStore();
+  const { role, employers, rule, showNotes } = useStore();
+  const clean = useClean();
   const nav = useNavigate();
   const access = employerAccess(role.id);
   const [q, setQ] = useState('');
@@ -30,7 +31,7 @@ export default function Contacts() {
       >
         {access === 'view' && (
           <ReadOnlyNote>
-            Read-only: {role.label} can view employer records but cannot change them.
+            Read-only: {clean(role.label)} can view employer records but cannot change them.
           </ReadOnlyNote>
         )}
         <div className="search-row">
@@ -81,7 +82,7 @@ export default function Contacts() {
                     <td>
                       {last ? (<>{formatDate(last.date)}<span className="sub">{last.type}</span></>)
                         : e.importedLastActivity ? (<>{e.importedLastActivity}<span className="sub">From spreadsheet import</span></>)
-                          : <span className="muted">No activity in sample data</span>}
+                          : <span className="muted">{showNotes ? 'No activity in sample data' : 'No activity recorded'}</span>}
                     </td>
                   </tr>
                 );

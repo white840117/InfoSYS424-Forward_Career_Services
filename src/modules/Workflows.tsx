@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityAccess, canOpenAdvisingCase } from '../access';
-import { Feature, FeatureId, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, SampleTag } from '../components/ui';
+import { Feature, FeatureId, IdRef, LockedPlaceholder, PageHead, Pill, ReadOnlyNote, ProjectNote, SampleTag, useClean } from '../components/ui';
 import { useStore } from '../store';
 import type { AdvisingCase, Task } from '../types';
 
@@ -14,6 +14,7 @@ export function reminderRecipients(c: AdvisingCase) {
 export function TaskView({ task, onToggle, summary, recipients, label }: {
   task: Task; onToggle?: () => void; summary?: boolean; recipients?: string; label?: string;
 }) {
+  const clean = useClean();
   return (
     <div className="item">
       <div className="item-head">
@@ -25,10 +26,10 @@ export function TaskView({ task, onToggle, summary, recipients, label }: {
       </div>
       {!summary && (
         <div className="kv">
-          <div><span>Assigned to</span>{task.assignedTo}</div>
-          <div><span>Due date</span>{task.due}</div>
-          <div><span>Reminder</span>{task.reminder}</div>
-          {recipients && <div><span>Reminder sent to</span>{recipients}</div>}
+          <div><span>Assigned to</span>{clean(task.assignedTo)}</div>
+          <div><span>Due date</span>{clean(task.due)}</div>
+          <div><span>Reminder</span>{clean(task.reminder)}</div>
+          {recipients && <div><span>Reminder sent to</span>{clean(recipients)}</div>}
         </div>
       )}
       {onToggle && (
@@ -51,7 +52,8 @@ export function TaskItem({ task }: { task: Task }) {
 
 /** R9 for the Employer Relations Manager: every employer task across staff, with a filter by owner. */
 function TeamTasks() {
-  const { tasks, employers, toggleTask } = useStore();
+  const { tasks, employers, toggleTask, showNotes } = useStore();
+  const clean = useClean();
   const owners = [...new Set(tasks.map((t) => t.assignedTo))].sort();
   const [owner, setOwner] = useState('');
   const shown = owner ? tasks.filter((t) => t.assignedTo === owner) : tasks;
@@ -77,22 +79,23 @@ function TeamTasks() {
               <tr key={t.id}>
                 <td>{t.title}{t.sample && <SampleTag />}{t.employerId && <span className="sub">Employer: <Link to={`/employers/${t.employerId}`}>{empName(t.employerId)}</Link></span>}</td>
                 <td>{t.assignedTo}</td>
-                <td>{t.due}</td>
+                <td>{clean(t.due)}</td>
                 <td><Pill value={t.status} /></td>
-                <td>{t.reminder}</td>
+                <td>{clean(t.reminder)}</td>
                 <td><button className="btn secondary" onClick={() => toggleTask(t.id)}>{t.status === 'Open' ? 'Mark as done' : 'Reopen'}</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {owners.length === 1 && <p className="muted small">Every employer task in the sample data belongs to {owners[0]}, so the owner filter lists one owner.</p>}
+      {showNotes && owners.length === 1 && <p className="muted small">Every employer task in the sample data belongs to {owners[0]}, so the owner filter lists one owner.</p>}
     </Feature>
   );
 }
 
 export default function Workflows() {
   const { role, tasks, employers, advisingCases, toggleFollowUp } = useStore();
+  const clean = useClean();
   const a = activityAccess(role.id);
   const empName = (id?: string) => employers.find((e) => e.id === id)?.name;
   const isBackup = role.id === 'advisorBackup';
@@ -106,7 +109,7 @@ export default function Workflows() {
       <Feature id="R9" title="Employer tasks" category="Configuration"
         description="Engagement tasks with due date, status and a reminder to the assignee.">
         {a === 'summary' && <ReadOnlyNote>Summary view: Career Advisors see the task and its status only.</ReadOnlyNote>}
-        {a === 'view' && <ReadOnlyNote>Read-only for {role.label}.</ReadOnlyNote>}
+        {a === 'view' && <ReadOnlyNote>Read-only for {clean(role.label)}.</ReadOnlyNote>}
         {tasks.map((t) => (
           <div key={t.id} className="stack" style={{ gap: 6 }}>
             {t.employerId && (
@@ -138,9 +141,9 @@ export default function Workflows() {
 
       <section className="card stack" aria-label="Workflow definitions">
         <h2>Workflow definitions</h2>
-        <p className="muted">How the two workflows above and the merge review are set up. Each belongs to the feature shown.</p>
+        <p className="muted">How the two workflows above and the merge review are set up.<ProjectNote> Each belongs to the feature shown.</ProjectNote></p>
         <div className="stack" style={{ gap: 8 }}>
-          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><FeatureId id="R9" /><strong>Follow-up reminder</strong></div>
+          <div className="feature-meta"><ProjectNote><span className="badge badge-configuration">Configuration</span></ProjectNote><FeatureId id="R9" /><strong>Follow-up reminder</strong></div>
           <ol className="steps">
             <li><span className="who">Step 1 · Staff or advisor</span>Save a task or follow-up with a due date</li>
             <li><span className="who">Step 2 · System</span>Remind the assignee before the due date. For an advising follow-up, remind both the assigned and the backup advisor</li>
@@ -148,7 +151,7 @@ export default function Workflows() {
           </ol>
         </div>
         <div className="stack" style={{ gap: 8 }}>
-          <div className="feature-meta"><span className="badge badge-configuration">Configuration</span><FeatureId id="R4" /><strong>Employer merge review</strong></div>
+          <div className="feature-meta"><ProjectNote><span className="badge badge-configuration">Configuration</span></ProjectNote><FeatureId id="R4" /><strong>Employer merge review</strong></div>
           <ol className="steps">
             <li><span className="who">Step 1 · System or staff</span>Basic name/contact match, or staff flag a possible duplicate</li>
             <li><span className="who">Step 2 · System</span>Create a merge review case and route it to the Employer Relations Manager</li>
