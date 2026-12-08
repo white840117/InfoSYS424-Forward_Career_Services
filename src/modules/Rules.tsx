@@ -28,7 +28,7 @@ export default function Rules() {
             <thead><tr><th>Version</th><th>Change</th><th>By</th><th>When</th></tr></thead>
             <tbody>
               {history.map((h, i) => (
-                <tr key={i}><td>{clean(h.version)}</td><td><Pill value={h.status} /><span className="sub">{h.event}</span></td><td>{h.by}</td><td>{clean(h.when)}</td></tr>
+                <tr key={i}><td>{clean(h.version)}</td><td><Pill value={h.status} /><span className="sub">{h.event}</span></td><td>{clean(h.by)}</td><td>{clean(h.when)}</td></tr>
               ))}
             </tbody>
           </table>

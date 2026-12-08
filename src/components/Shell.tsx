@@ -118,8 +118,7 @@ function SettingsInfo() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { role, settingsRoles } = useStore();
-  const clean = useClean();
+  const { role, settingsRoles, showNotes } = useStore();
   const nav = navFor(role.id, settingsRoles);
   const [navOpen, setNavOpen] = useState(false);
   const loc = useLocation();
@@ -144,9 +143,11 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="topbar-right">
           <RoleSwitcher />
           <IdSwitch />
-          <div className="signed-in">
-            Signed in as <strong>{clean(role.user)}</strong> · {clean(role.label)}
-          </div>
+          {showNotes && (
+            <div className="signed-in">
+              Signed in as <strong>{role.user}</strong> · {role.label}
+            </div>
+          )}
         </div>
       </header>
       <div className="body">

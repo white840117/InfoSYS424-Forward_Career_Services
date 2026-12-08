@@ -10,7 +10,7 @@ const NOTE_SUFFIX = /\s*\((?:sample(?: date)?|demo(?: role)?|this session|sprint
 
 /** Display text for the clean CRM view: drops project-note markers; a value that is only a project date becomes "—". */
 export function cleanText(text: string) {
-  const s = text.replace(NOTE_SUFFIX, '').trim();
+  const s = text.replace(NOTE_SUFFIX, '').trim().replace(/^demo administrator$/i, 'Administrator');
   return /^(?:sprint \d+|sample date)$/i.test(s) ? '—' : s;
 }
 

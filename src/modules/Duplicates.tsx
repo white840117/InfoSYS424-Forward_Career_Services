@@ -35,6 +35,7 @@ function FlagForm() {
 
 function MergeCard({ m }: { m: MergeReview }) {
   const { role, decideMerge } = useStore();
+  const clean = useClean();
   const decide = mergeAccess(role.id) === 'decide';
   return (
     <article className="item">
@@ -44,7 +45,7 @@ function MergeCard({ m }: { m: MergeReview }) {
       </div>
       <div className="kv">
         <div><span>Flag source</span>{m.flagSource}</div>
-        <div><span>Flagged by</span>{m.flaggedBy}</div>
+        <div><span>Flagged by</span>{clean(m.flaggedBy)}</div>
         <div><span>Routed to</span>{m.routedTo}</div>
       </div>
       {decide ? (
@@ -103,8 +104,8 @@ export default function Duplicates() {
                 <tr key={m.id}>
                   <td>{m.id}{m.sample && <span className="sub"><SampleTag /></span>}</td>
                   <td>{m.recordA}<span className="sub">{m.recordB}</span></td>
-                  <td>{m.flaggedBy}<span className="sub">{clean(m.flaggedAt)}</span></td>
-                  <td>{m.decidedBy ?? <span className="muted">Not decided yet</span>}{m.decidedAt && <span className="sub">{clean(m.decidedAt)}</span>}</td>
+                  <td>{clean(m.flaggedBy)}<span className="sub">{clean(m.flaggedAt)}</span></td>
+                  <td>{m.decidedBy ? clean(m.decidedBy) : <span className="muted">Not decided yet</span>}{m.decidedAt && <span className="sub">{clean(m.decidedAt)}</span>}</td>
                   <td><Pill value={m.status} />{m.outcome && <span className="sub">{m.status === 'Rejected' ? 'Reason: ' : ''}{m.outcome}</span>}</td>
                 </tr>
               ))}

@@ -73,7 +73,7 @@ export default function Dashboard() {
   return (
     <>
       {head}
-      {access === 'view' && <ReadOnlyNote>Read-only: {role.label} can view the dashboard; only the Director approves the rule.</ReadOnlyNote>}
+      {access === 'view' && <ReadOnlyNote>Read-only: {clean(role.label)} can view the dashboard; only the Director approves the rule.</ReadOnlyNote>}
 
       <Feature id="R12" title="Engagement at a glance" category="Configuration"
         description="Built from employer records, activities and tasks already in the CRM.">
@@ -89,7 +89,7 @@ export default function Dashboard() {
         <div className="btn-row" style={{ alignItems: 'center' }}>
           <span className="muted small">{showNotes && rule.status !== 'Approved' ? 'Version 1 (Sprint 1 proposal)' : 'Version 1'} ·</span>
           <Pill value={rule.status} />
-          {rule.approvedBy && <span className="muted small">by {rule.approvedBy}, {clean(rule.approvedAt ?? '')}</span>}
+          {rule.approvedBy && <span className="muted small">by {clean(rule.approvedBy)}, {clean(rule.approvedAt ?? '')}</span>}
         </div>
         <div className="table-wrap">
           <table>

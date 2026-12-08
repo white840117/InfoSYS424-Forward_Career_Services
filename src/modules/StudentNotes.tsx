@@ -150,7 +150,7 @@ export function AdvisingCaseView() {
               {adding && <AddNoteForm c={c} onDone={() => setAdding(false)} />}
               {c.notes.map((n, i) => (
                 <div key={i} className="stack" style={{ gap: 8 }}>
-                  <span className="muted small">{formatDate(n.date)} · {n.type} · by {n.author}</span>
+                  <span className="muted small">{formatDate(n.date)} · {n.type} · by {clean(n.author)}</span>
                   <div className="private-note">
                     <strong style={{ fontSize: 17 }}>{n.title}</strong>
                     <p>{n.body}</p>
